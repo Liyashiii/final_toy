@@ -1,662 +1,2279 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>翻跟头动物玩具 — 力学原理课堂展示（动画放大修复版）</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>翻跟头动物玩具 · 力学建模与翻转机理｜交互汇报 Pro</title>
 <style>
-  :root{
-    --cream:#fff9ef; --mint:#dff7ee; --sky:#e3f4ff; --lemon:#fff3c4;
-    --ink:#2f3a45; --sub:#5b6b7a; --line:#e3e9ef;
-    --orange:#ff8a4c; --teal:#22b8a6; --blue:#3a9bff; --pink:#ff7aa2;
-    --shadow:0 10px 28px rgba(47,58,69,.10);
-  }
-  *{box-sizing:border-box}
-  html,body{height:100%}
-  body{
-    margin:0;color:var(--ink);font-family:system-ui,"Microsoft YaHei",sans-serif;overflow:hidden;
-    background:
-      radial-gradient(900px 500px at 85% -10%, #ffe9c9 0%, transparent 60%),
-      radial-gradient(800px 500px at -10% 110%, #d9f6ff 0%, transparent 55%),
-      var(--cream);
-  }
-  .deck{height:100vh;display:flex;flex-direction:column}
-  .slide-wrap{flex:1;position:relative;overflow:hidden;min-height:0}
-  .slide{
-    position:absolute;inset:0;padding:30px 46px 22px;display:none;
-    animation:fade .35s ease;
-  }
-  .slide.active{display:flex;flex-direction:column}
-  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+:root{
+  --bg:#eff3f8; --paper:#ffffff; --ink:#142534; --ink2:#33485c; --muted:#64788b; --faint:#94a6b7;
+  --line:#dce4ed; --line2:#eaf0f6;
+  --teal:#0c7d74; --teal-b:#0ea5a4; --teal-s:#e6f6f4;
+  --blue:#2459c7; --blue-s:#e9f0fe;
+  --amber:#b96a06; --amber-s:#fff4df;
+  --red:#c43232; --red-s:#fdecec;
+  --violet:#7145c4; --violet-s:#f2ecff;
+  --green:#12805a; --green-s:#e5f7ef;
+  --shadow:0 10px 28px rgba(20,37,52,.075); --shadow2:0 18px 42px rgba(20,37,52,.13);
+  --r:15px; --mono:"Cambria Math","Times New Roman",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit}
+button{cursor:pointer}
+b,strong{color:var(--ink);font-weight:750}
+.mt6{margin-top:6px}.mt10{margin-top:10px}.mt14{margin-top:14px}
+.muted{color:var(--muted)}
+.fx{font-family:var(--mono);font-style:italic;color:var(--amber);font-weight:700}
+.eq{font-family:var(--mono);background:#fff8ea;border:1px dashed #eac890;border-radius:9px;
+  padding:5px 10px;color:#945400;font-size:clamp(12.5px,1.02vw,15px);line-height:1.5;font-weight:650}
+.sub,sup{font-size:.72em}
+.small{font-size:11.5px;color:var(--muted);line-height:1.55}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;
+  background:#fff;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.pill.teal{background:var(--teal-s);border-color:#b6e3de;color:var(--teal)}
+.pill.amber{background:var(--amber-s);border-color:#f2d59e;color:var(--amber)}
+.pill.blue{background:var(--blue-s);border-color:#c8dafc;color:var(--blue)}
+.pill.green{background:var(--green-s);border-color:#b4e5d0;color:var(--green)}
+.pill.red{background:var(--red-s);border-color:#f4c2c2;color:var(--red)}
+.pill.violet{background:var(--violet-s);border-color:#dacbfa;color:var(--violet)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+.card.accent{background:linear-gradient(140deg,#fffaf0,#fff);border-color:#f3d9ac}
+.card.tealbg{background:linear-gradient(140deg,#effaf8,#fff);border-color:#bfe4df}
+.card h3{font-size:clamp(13.5px,1.05vw,16px);margin-bottom:6px;color:var(--ink)}
+.card p{font-size:clamp(12.5px,.98vw,14px);line-height:1.65;color:var(--muted)}
+.kicker{font-size:11.5px;font-weight:850;letter-spacing:.14em;color:var(--teal);margin-bottom:3px;text-transform:uppercase}
+h2{font-size:clamp(19px,1.95vw,29px);letter-spacing:-.015em;line-height:1.22;margin-bottom:9px}
+h3{font-size:clamp(13.5px,1.05vw,16px)}
+.deck{height:100vh;display:flex;flex-direction:column}
 
-  /* 背景装饰 */
-  .deco{position:absolute;pointer-events:none;z-index:0;opacity:.85}
-  .deco svg{display:block}
-  .sun{right:70px;top:14px;width:64px;height:64px}
-  .cloud1{left:40px;top:26px;width:90px;height:40px;opacity:.75}
-  .cloud2{right:220px;bottom:70px;width:80px;height:36px;opacity:.65}
-  .flower1{left:28px;bottom:26px;width:46px;height:46px}
-  .flower2{right:56px;bottom:34px;width:40px;height:40px}
-  .flower3{left:44%;top:18px;width:32px;height:32px;opacity:.7}
-  .star1{left:22%;top:16%;width:22px;height:22px;opacity:.6}
-  .star2{right:14%;top:22%;width:18px;height:18px;opacity:.55}
-  .star3{left:8%;top:58%;width:16px;height:16px;opacity:.5}
+/* ============ 顶部栏 ============ */
+.topbar{height:42px;flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:0 20px;
+  background:#fff;border-bottom:1px solid var(--line);z-index:30}
+.brand{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--teal);white-space:nowrap}
+.brand .mark{width:24px;height:24px;border-radius:7px;background:var(--teal);color:#fff;font-size:11px;
+  display:inline-flex;align-items:center;justify-content:center;letter-spacing:-.03em}
+.brand .sep{color:#cbd5e1;font-weight:400}
+.crumb{font-size:12.5px;color:var(--ink2);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progress{flex:1;height:5px;border-radius:99px;background:#e8eef5;overflow:hidden;max-width:420px;margin:0 auto}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));border-radius:99px;transition:width .3s ease}
+.tools{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.clock{font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink2);background:#f3f7fb;border:1px solid var(--line);
+  border-radius:8px;padding:3px 9px;font-weight:700;margin-right:4px}
+.clock.warn{color:var(--amber);background:var(--amber-s);border-color:#f2d59e}
+.clock.over{color:var(--red);background:var(--red-s);border-color:#f4c2c2}
+.tool-btn{border:1px solid var(--line);background:#f5f8fc;color:var(--ink2);border-radius:8px;padding:4px 10px;
+  font-size:11.5px;font-weight:750}
+.tool-btn:hover{background:#e7f2f1;border-color:#b6e3de;color:var(--teal)}
+.tool-btn.on{background:var(--teal);border-color:var(--teal);color:#fff}
 
-  .corner-toy{position:absolute;right:26px;top:18px;width:72px;height:72px;pointer-events:none;z-index:6}
-  .corner-toy svg{width:100%;height:100%;overflow:visible}
+/* ============ 幻灯片 ============ */
+.slides{flex:1;position:relative;min-height:0}
+.slide{position:absolute;inset:0;padding:clamp(10px,1.6vh,22px) clamp(16px,2.5vw,42px);display:none;overflow-y:auto}
+.slide.active{display:block;animation:enter .28s ease}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.content{height:100%;display:flex;flex-direction:column;min-height:0}
+.tag-core{display:inline-block;font-size:10px;font-weight:800;padding:1px 7px;border-radius:99px;background:var(--teal-s);color:var(--teal);vertical-align:middle;margin-left:8px}
+.tag-opt{display:inline-block;font-size:10px;font-weight:800;padding:1px 7px;border-radius:99px;background:#eef2f7;color:var(--muted);vertical-align:middle;margin-left:8px}
 
-  .pattern{position:absolute;inset:0;pointer-events:none;opacity:.5;z-index:0;
-    background-image:radial-gradient(#cfe8e2 1.2px, transparent 1.2px);
-    background-size:22px 22px;}
-  .blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.55;pointer-events:none;z-index:0}
-  .blob.b1{width:220px;height:220px;background:#c9f3e6;left:-60px;bottom:-80px}
-  .blob.b2{width:160px;height:160px;background:#ffe1b8;right:-40px;top:80px}
-  .blob.b3{width:120px;height:120px;background:#d8ecff;right:120px;bottom:-50px}
+/* ============ 导航底栏 ============ */
+.nav{height:46px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 20px;
+  background:rgba(255,255,255,.95);border-top:1px solid var(--line);z-index:20;gap:12px}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{height:8px;width:8px;border-radius:99px;background:#cfdae5;border:0;padding:0;transition:.2s}
+.dot.active{width:26px;background:var(--teal)}
+.dot.core{background:#9fc9c4}
+.dot.core.active{background:var(--teal)}
+.navbtns{display:flex;gap:7px}
+.navbtns button{border:1px solid var(--line);background:#f4f8fc;color:var(--ink2);border-radius:9px;
+  padding:5px 15px;font-weight:750;font-size:12.5px}
+.navbtns button:hover{background:#e7f2f1;color:var(--teal)}
+.navbtns button:disabled{opacity:.4;cursor:default}
+.pageno{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:48px;text-align:right}
 
-  .slide > .content{position:relative;z-index:2;display:flex;flex-direction:column;flex:1;min-height:0}
+/* ============ 备注抽屉 / 目录 / 帮助 ============ */
+.drawer{position:fixed;right:0;top:42px;bottom:46px;width:min(390px,90vw);background:#fff;border-left:1px solid var(--line);
+  box-shadow:-12px 0 36px rgba(20,37,52,.12);z-index:40;transform:translateX(105%);transition:transform .25s ease;
+  display:flex;flex-direction:column;padding:16px 20px;overflow-y:auto}
+.drawer.open{transform:none}
+.drawer h3{font-size:16px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.drawer .meta{display:flex;gap:8px;margin:8px 0 14px}
+.drawer .script{background:#f7fafc;border:1px solid var(--line);border-radius:12px;padding:13px 15px;
+  font-size:13.5px;line-height:1.9;color:var(--ink2);white-space:pre-line}
+.drawer .block{margin-top:12px}
+.drawer .block b{display:block;font-size:12px;color:var(--teal);margin-bottom:4px;letter-spacing:.04em}
+.drawer .block p{font-size:12.5px;line-height:1.7;color:var(--muted)}
+.close-x{border:0;background:#eef2f7;width:26px;height:26px;border-radius:7px;color:var(--muted);font-size:15px;font-weight:800}
+.modal-bg{position:fixed;inset:0;background:rgba(16,32,46,.42);backdrop-filter:blur(3px);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:18px;box-shadow:var(--shadow2);width:min(920px,94vw);max-height:86vh;overflow-y:auto;padding:22px 26px}
+.modal h2{font-size:20px;margin-bottom:4px}
+.agenda-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.agenda-item{text-align:left;border:1px solid var(--line);background:#f9fbfd;border-radius:12px;padding:11px 13px;transition:.15s}
+.agenda-item:hover{border-color:var(--teal);background:var(--teal-s);transform:translateY(-1px)}
+.agenda-item .an{font-size:11px;font-weight:850;color:var(--teal)}
+.agenda-item .at{font-size:13.5px;font-weight:750;color:var(--ink);margin:3px 0}
+.agenda-item .ad{font-size:11px;color:var(--muted);line-height:1.5}
+.help-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.help-row{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;background:#f7fafc;border:1px solid var(--line);border-radius:9px;font-size:12.5px}
+kbd{background:#fff;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-family:inherit;font-size:11px;font-weight:800;color:var(--ink2)}
 
-  .kicker{font-size:13px;letter-spacing:2px;color:var(--teal);margin-bottom:6px;font-weight:700}
-  h1{font-size:46px;margin:0 0 12px;line-height:1.15}
-  h2{font-size:28px;margin:0 0 10px}
-  h3{font-size:17px;margin:0 0 8px;color:var(--teal);display:flex;align-items:center;gap:6px}
-  p,li{font-size:15.5px;line-height:1.75;color:var(--sub)}
-  .gold{color:#e08a00} .cy{color:#0f9fb0} .rd{color:#e65a5a} .gr{color:#18a37a}
-  .formula{font-family:"Cambria Math",Georgia,serif;color:#c87400;font-size:16.5px}
+/* ============ 1 封面 ============ */
+.cover-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(16px,2.5vw,40px);align-items:center;height:100%}
+.cover h1{font-size:clamp(30px,3.9vw,56px);line-height:1.14;letter-spacing:-.025em;margin:12px 0 14px}
+.cover h1 span{color:var(--teal)} .cover h1 em{font-style:normal;color:var(--amber)}
+.lede{font-size:clamp(13.5px,1.18vw,17px);line-height:1.78;color:var(--ink2);max-width:35em;margin-bottom:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.members{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.members span{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:12.5px;color:var(--ink2);box-shadow:0 3px 10px rgba(20,37,52,.04)}
+.members b{color:var(--teal);margin-right:5px}
+.start-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.big-btn{border:0;background:var(--teal);color:#fff;border-radius:11px;padding:10px 22px;font-size:14px;font-weight:800;box-shadow:0 8px 20px rgba(12,125,116,.25)}
+.big-btn:hover{background:#096861}
+.ghost-btn{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:11px;padding:10px 18px;font-size:13.5px;font-weight:750}
+.ghost-btn:hover{border-color:var(--teal);color:var(--teal)}
+.cover-art{height:min(66vh,560px);border-radius:24px;overflow:hidden;box-shadow:var(--shadow2);border:5px solid #fff;background:#eaf7f5}
+.cover-art svg{width:100%;height:100%;display:block}
 
-  .card{background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);backdrop-filter:blur(4px)}
-  .card + .card{margin-top:12px}
-  .highlight{border:1px solid #ffd9a8;background:linear-gradient(135deg,#fff6e6,#fffdf8)}
-  .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:#e6fbf4;color:#0f9fb0;margin-right:6px;font-weight:600}
+/* ============ 2 路线图 & 实物演示 ============ */
+.road-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;flex:1;min-height:0}
+.timeline-box{display:flex;flex-direction:column;gap:10px}
+.flow-bar{display:flex;height:44px;border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:#fff}
+.flow-seg{display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;transition:filter .15s;border-right:2px solid rgba(255,255,255,.55)}
+.flow-seg:last-child{border-right:0}
+.flow-seg:hover{filter:brightness(1.12)}
+.flow-seg small{font-size:10px;font-weight:600;opacity:.9}
+.road-list{display:flex;flex-direction:column;gap:7px;flex:1;min-height:0;overflow-y:auto;padding-right:2px}
+.road-row{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);
+  border-radius:11px;padding:8px 12px;box-shadow:0 3px 10px rgba(20,37,52,.035)}
+.road-row .rn{width:28px;height:28px;border-radius:8px;background:var(--teal-s);color:var(--teal);font-weight:850;font-size:12px;display:flex;align-items:center;justify-content:center}
+.road-row .rt{font-size:13px;font-weight:750;color:var(--ink)}
+.road-row .rd{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+.road-row .rtime{font-size:11.5px;font-weight:800;color:var(--amber);white-space:nowrap}
+.demo-panel{display:flex;flex-direction:column;gap:10px}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stopwatch{font-variant-numeric:tabular-nums;font-size:22px;font-weight:850;color:var(--teal);letter-spacing:.02em}
+.checklist{display:flex;flex-direction:column;gap:7px;flex:1}
+.chk{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;transition:.15s}
+.chk:hover{border-color:#a9dbd5}
+.chk.done{background:var(--teal-s);border-color:#a9dbd5}
+.chk .box{width:18px;height:18px;border-radius:5px;border:2px solid #b9cad8;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:900;flex:0 0 auto}
+.chk.done .box{background:var(--teal);border-color:var(--teal)}
+.chk .ct{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.chk .cs{font-size:11px;color:var(--muted);margin-left:auto}
+.demo-timer-row{display:flex;gap:7px}
+.btn-sm{border:1px solid var(--line);background:#f4f8fc;border-radius:9px;padding:5px 12px;font-size:12px;font-weight:750;color:var(--ink2)}
+.btn-sm:hover{background:var(--teal-s);border-color:#a9dbd5;color:var(--teal)}
+.btn-sm.primary{background:var(--teal);border-color:var(--teal);color:#fff}
 
-  /* 封面 */
-  .cover{justify-content:center}
-  .cover-box{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center}
-  .cover h1{font-size:50px;color:#7a4a12}
-  .cover h1 span{color:var(--orange)}
-  .badge{display:inline-block;padding:5px 14px;border-radius:999px;background:#fff;border:1px solid #ffd39a;color:#c87400;font-size:13px;font-weight:700;margin-bottom:14px;box-shadow:var(--shadow)}
-  .members{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-  .member{padding:9px 14px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:13.5px;box-shadow:0 4px 12px rgba(47,58,69,.06)}
-  .member b{color:var(--teal)}
-  .cover-art{position:relative;height:380px;border-radius:22px;overflow:hidden;
-    background:linear-gradient(160deg,#ffe9c7,#ffd6a1 55%,#bfeef0);
-    box-shadow:0 18px 40px rgba(160,100,30,.18);border:4px solid #fff;}
-  .cover-art img{width:100%;height:100%;object-fit:cover;display:block}
-  .cover-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#8a5a1a;font-weight:800}
-  .cover-fallback .big{font-size:30px;color:#7a4a12}
-  .cover-fallback .pill{padding:6px 16px;border-radius:999px;background:#7a4a12;color:#fff;font-size:14px}
+/* ============ 3 四阶段 ============ */
+.phase-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;flex:0 0 auto}
+.phase-btn{text-align:left;background:#fff;border:1px solid var(--line);border-top:4px solid var(--pc);border-radius:13px;
+  padding:11px 13px;box-shadow:var(--shadow);transition:.15s}
+.phase-btn.active{transform:translateY(-2px);box-shadow:var(--shadow2);border-color:var(--pc)}
+.phase-btn h3{display:flex;align-items:center;gap:7px;font-size:clamp(13px,1.08vw,16px);margin-bottom:4px}
+.phase-btn h3 .no{width:21px;height:21px;border-radius:50%;background:var(--pc);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.phase-btn h3 small{font-size:10.5px;color:var(--pc);background:color-mix(in srgb,var(--pc) 12%,#fff);padding:1px 7px;border-radius:99px}
+.phase-btn .eq{margin-top:6px;font-size:clamp(11.5px,.88vw,13px);padding:4px 7px}
+.p1{--pc:#0e948c}.p2{--pc:#d23f4f}.p3{--pc:#2459c7}.p4{--pc:#c07a0c}
+.phase-detail{display:grid;grid-template-columns:.85fr 1.15fr;gap:14px;flex:1;min-height:0;margin-top:12px}
+.phase-svg{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:8px;display:flex;align-items:center;justify-content:center;min-height:0}
+.phase-svg svg{width:100%;height:100%;max-height:100%}
+.phase-info{display:flex;flex-direction:column;gap:9px;min-height:0;justify-content:space-between}
+.phase-info .card{flex:0 0 auto}
+.phase-info .q-box{flex:0 0 auto}
+.phase-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.phase-nums div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px;text-align:center}
+.phase-nums b{display:block;font-size:15px;color:var(--teal);font-variant-numeric:tabular-nums}
+.phase-nums span{font-size:10.5px;color:var(--muted)}
+.s2-tips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;flex:0 0 auto}
+.s2-tips .card{padding:9px 13px}
+.s2-tips h3{font-size:12.5px;margin-bottom:3px}
+.s2-tips p{font-size:11.5px;line-height:1.55}
+.q-box{background:var(--amber-s);border:1px solid #f2d59e;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.65;color:#7c4a05}
 
-  .two{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;flex:1;min-height:0}
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;flex:1}
-  .derive{background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
-  .derive h3{font-size:15px}
-  .fbox{background:#fff7e8;border:1px dashed #ffd08a;border-radius:10px;padding:9px 12px;margin:7px 0;font-family:"Cambria Math",Georgia,serif;color:#c87400;font-size:15px;line-height:1.8}
-  .small{font-size:13px;color:#7b8b9a}
+/* ============ 4 模型 ============ */
+.model-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:14px;flex:1;min-height:0}
+.diagram{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:8px 12px;display:flex;flex-direction:column;gap:5px;min-height:0}
+.diagram svg{flex:1;min-height:0;width:100%;height:100%}
+.layer-toggles{display:flex;gap:6px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:6px}
+.layer-toggles button{border:1px solid var(--line);background:#f6f9fc;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:700;color:var(--muted)}
+.layer-toggles button.on{background:var(--teal-s);border-color:#a9dbd5;color:var(--teal)}
+.assump{display:flex;flex-direction:column;gap:7px}
+.assump .row{display:flex;gap:9px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:7px 11px;align-items:flex-start}
+.assump .row i{flex:0 0 auto;font-style:normal;width:21px;height:21px;border-radius:6px;background:var(--teal-s);color:var(--teal);
+  font-weight:850;font-size:11px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.assump .row span{font-size:clamp(11.5px,.94vw,13.5px);line-height:1.55;color:var(--ink2)}
+.ptable{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:8px}
+.ptable div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center}
+.ptable b{display:block;font-size:clamp(12px,.98vw,14px)}
+.ptable span{font-size:10.5px;color:var(--muted)}
 
-  /* 动画页：铺满 + 放大 */
-  .anim-slide .content{overflow:hidden}
-  .anim-layout{
-    display:grid;
-    grid-template-columns:minmax(0,1fr) 300px;
-    gap:14px;
-    flex:1;
-    min-height:0;
-    height:100%;
-  }
-  .anim-stage{
-    position:relative;
-    background:#fff;
-    border:1px solid var(--line);
-    border-radius:16px;
-    box-shadow:var(--shadow);
-    overflow:hidden;
-    min-height:0;
-    min-width:0;
-    display:flex;
-    align-items:stretch;
-    justify-content:stretch;
-  }
-  .anim-stage canvas{
-    width:100%;
-    height:100%;
-    display:block;
-  }
-  .anim-side{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
-  .ctrl label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub)}
-  .ctrl .row{display:flex;justify-content:space-between;color:var(--ink);font-weight:600}
-  input[type=range]{width:100%}
-  .btns{display:flex;gap:8px}
-  button{flex:1;padding:8px;border-radius:10px;border:0;cursor:pointer;font-weight:700}
-  #play{background:var(--teal);color:#fff}
-  #mode{background:#4a90d9;color:#fff}
-  #mode.slow{background:var(--orange);color:#fff}
-  .crit{padding:8px;background:#f2fbff;border:1px solid #d5ecff;border-radius:10px;font-size:13px}
-  .steps .step{padding:7px 9px;border-radius:9px;margin-bottom:6px;background:#f7fafc;border-left:3px solid #dbe6ee;font-size:12.5px;line-height:1.55;color:var(--sub)}
-  .steps .step.active{background:#e9fbf6;border-left-color:var(--teal);box-shadow:0 0 10px #22b8a622}
-  #status{font-size:12px;color:#0f9fb0;min-height:16px}
+/* ============ 5 推导 ============ */
+.step-bar{display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.step-chip{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 11px;font-size:12px;font-weight:750;color:var(--ink2)}
+.step-chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.derive-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;flex:0 0 auto}
+.derive{background:#fff;border:1px solid var(--line);border-top:3px solid var(--dc);border-radius:13px;padding:10px 11px;
+  box-shadow:var(--shadow);opacity:.42;transform:scale(.985);transition:.22s}
+.derive.open{opacity:1;transform:none}
+.derive .dtag{font-size:10.5px;font-weight:850;color:var(--dc);margin-bottom:3px}
+.derive h3{font-size:13px;margin-bottom:4px}
+.derive .eq{font-size:clamp(11px,.82vw,12.5px);padding:4px 6px;margin-top:4px}
+.derive p{font-size:11px;line-height:1.5;color:var(--muted);margin-top:5px}
+.d1{--dc:#0e948c}.d2{--dc:#d23f4f}.d3{--dc:#2459c7}.d4{--dc:#7145c4}.d5{--dc:#c07a0c}
+.chain{margin-top:11px;background:linear-gradient(135deg,#effaf8,#fff);border:1.5px solid #a9e0da;border-radius:var(--r);
+  padding:12px 18px;box-shadow:var(--shadow);flex:1;display:flex;flex-direction:column;justify-content:center;gap:7px}
+.chain .formula{font-family:var(--mono);font-size:clamp(14px,1.42vw,20px);color:#18364a;font-weight:700;line-height:1.45}
+.chain .hl{color:#a85a00;background:#fff0d4;padding:0 5px;border-radius:5px}
+.chain .note{font-size:12px;color:var(--muted);line-height:1.6}
 
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
-  th{color:var(--teal)}
+/* ============ 6 判据与能量分配 ============ */
+.criteria-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;flex:1;min-height:0}
+.plot-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:8px 10px;display:flex;flex-direction:column;min-height:0}
+.plot-card canvas{flex:1;min-height:0;width:100%}
+.u-row{display:flex;align-items:center;gap:12px;padding:6px 8px;border-top:1px dashed var(--line);flex-wrap:wrap}
+.u-row label{font-size:12px;font-weight:750;white-space:nowrap}
+.u-row input{flex:1;min-width:120px}
+.u-row output{font-size:12.5px;font-weight:800;color:var(--teal);font-variant-numeric:tabular-nums;white-space:nowrap}
+.side-stack{display:flex;flex-direction:column;gap:10px;min-height:0}
+.split-bar{display:flex;height:26px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.split-bar i{display:flex;align-items:center;justify-content:center;font-style:normal;color:#fff;font-size:11px;font-weight:800;transition:width .15s}
+.split-t{background:var(--blue)}.split-r{background:var(--violet)}
+.key-eq{font-family:var(--mono);font-size:clamp(15px,1.35vw,20px);font-weight:750;color:var(--teal);background:var(--teal-s);
+  border:1px solid #b6e3de;border-radius:11px;padding:10px 14px;line-height:1.6;text-align:center}
 
-  .nav{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(255,255,255,.92);border-top:1px solid var(--line);z-index:10}
-  .dots{display:flex;gap:8px}
-  .dot{width:9px;height:9px;border-radius:50%;background:#d6e2ea;cursor:pointer;transition:.2s}
-  .dot.active{background:var(--teal);box-shadow:0 0 0 4px #22b8a622}
-  .navbtns{display:flex;gap:8px}
-  .navbtns button{background:#eaf3fa;color:#35506a;padding:7px 16px}
-  .navbtns button:hover{background:#d9ebf8}
-  .pageno{font-size:12px;color:#8fa1b0}
-  .formula-big{font-family:"Cambria Math",Georgia,serif;font-size:21px;color:#c87400;text-align:center;padding:8px}
+/* ============ 7 交互实验室 ============ */
+.lab-slide{padding:clamp(8px,1.15vh,15px) clamp(12px,1.5vw,26px)}
+.lab-content{display:flex;flex-direction:column;height:100%;min-height:0}
+.lab-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex:0 0 auto;margin-bottom:7px;flex-wrap:wrap}
+.lab-head h2{margin:0;font-size:clamp(16px,1.5vw,22px)}
+.tabs{display:flex;gap:4px;background:#e6edf5;padding:4px;border-radius:11px;flex-wrap:wrap}
+.tab{border:0;background:transparent;padding:5px 11px;border-radius:8px;font-weight:750;font-size:clamp(11px,.88vw,12.5px);color:var(--ink2)}
+.tab.active{background:#fff;color:var(--teal);box-shadow:0 2px 8px rgba(20,37,52,.1)}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,23.5vw,350px);gap:10px;flex:1;min-height:0}
+.lab-main{display:flex;flex-direction:column;min-height:0;gap:7px}
+.stage{position:relative;flex:1;min-height:0;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hidden{display:none !important}
+.layer-bar{position:absolute;top:8px;right:9px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;z-index:3;max-width:62%}
+.layer-bar button{border:1px solid var(--line);background:rgba(255,255,255,.9);border-radius:7px;padding:3px 7px;font-size:10.5px;font-weight:750;color:var(--muted)}
+.layer-bar button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.cycle-badge{position:absolute;top:9px;right:9px;background:var(--amber-s);border:1px solid #f2d59e;color:var(--amber);
+  border-radius:8px;padding:3px 9px;font-size:11px;font-weight:800;z-index:4}
+.ab-badge{position:absolute;left:10px;bottom:46px;background:#fff;border:1px solid #cbd5e1;border-radius:9px;padding:5px 9px;
+  font-size:10.5px;font-weight:750;color:var(--ink2);box-shadow:0 3px 10px rgba(20,37,52,.08);z-index:3}
+.scrub-wrap{flex:0 0 auto;background:#fff;border:1px solid var(--line);border-radius:11px;padding:6px 10px;box-shadow:0 3px 10px rgba(20,37,52,.035)}
+.scrub-top{display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap}
+.icon-btn{border:1px solid var(--line);background:#f4f8fc;border-radius:7px;padding:3px 9px;font-size:11.5px;font-weight:750;color:var(--ink2)}
+.icon-btn:hover{background:var(--teal-s);border-color:#a9dbd5;color:var(--teal)}
+.icon-btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.scrub-time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+.scrub-track{position:relative;height:16px;border-radius:6px;overflow:hidden;cursor:pointer;background:#eef2f7}
+.scrub-seg{position:absolute;top:0;bottom:0;opacity:.85}
+.scrub-seg.lean{background:#bfe9e5}.scrub-seg.snap{background:#f8c6cd}.scrub-seg.flight{background:#c5d9fb}.scrub-seg.land{background:#f8e0b6}
+.scrub-cursor{position:absolute;top:-2px;bottom:-2px;width:3px;background:#142534;box-shadow:0 0 0 1px #fff;pointer-events:none}
+.scrub-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:3px}
+.lab-bottom{flex:0 0 auto;display:flex;flex-direction:column;gap:6px}
+.energy{background:#fff;border:1px solid var(--line);border-radius:11px;padding:5px 10px}
+.en-bar{display:flex;height:11px;border-radius:6px;overflow:hidden;background:#eef2f7}
+.en-bar .seg{height:100%;width:0%;transition:width .08s linear}
+.seg.spring{background:#f59e0b}.seg.trans{background:#3b82f6}.seg.rot{background:#8b5cf6}.seg.grav{background:#14b8a6}.seg.loss{background:#94a3b8}
+.en-legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:10.5px;color:var(--muted);margin-top:3px}
+.en-legend b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.en-legend i.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px}
+i.dot.spring{background:#f59e0b}i.dot.trans{background:#3b82f6}i.dot.rot{background:#8b5cf6}i.dot.grav{background:#14b8a6}i.dot.loss{background:#94a3b8}
+.en-legend em{font-style:normal;margin-left:auto;color:var(--faint);font-size:10px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,.72fr)) minmax(0,1.75fr);gap:6px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 8px;display:flex;align-items:center;gap:4px;min-width:0}
+.stat span{font-size:11px;color:var(--muted);white-space:nowrap}
+.stat b{font-size:clamp(13px,1.15vw,17px);font-variant-numeric:tabular-nums;margin-left:auto}
+.stat em{font-style:normal;font-size:10px;color:var(--faint)}
+.crit-card{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:4px 10px}
+.crit-head{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);white-space:nowrap}
+.crit-head b{font-size:15px;color:var(--ink)}
+.pill-res{margin-left:auto;font-size:10.5px;font-weight:850;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.pill-res.ok{background:var(--green-s);color:var(--green)}.pill-res.bad{background:var(--red-s);color:var(--red)}
+.crit-track{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,#fecaca 0%,#fecaca 36.8%,#bbf7d0 36.8%,#bbf7d0 43.2%,#fecaca 43.2%,#fecaca 76.8%,#bbf7d0 76.8%,#bbf7d0 83.2%,#fecaca 83.2%,#fecaca 100%)}
+.crit-pointer{position:absolute;top:-4px;width:8px;height:18px;margin-left:-4px;border-radius:4px;background:#142534;box-shadow:0 0 0 2px #fff;transition:left .12s ease}
+.crit-legend{display:flex;justify-content:space-between;font-size:9px;color:var(--muted)}
 
-  .diagram{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:var(--shadow)}
-  .diagram svg{width:100%;height:auto;display:block}
+/* 右侧参数面板 */
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:9px 11px;
+  display:flex;flex-direction:column;gap:5px;overflow-y:auto;min-height:0}
+.panel-title{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:850}
+.mini-btn{border:1px solid var(--line);background:#f4f7fb;border-radius:7px;padding:2px 7px;font-size:10.5px;color:var(--ink2);font-weight:750}
+.mini-btn:hover{background:var(--teal-s);color:var(--teal)}
+.ctl{display:flex;flex-direction:column;gap:1px}
+.ctl-top{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px}
+.ctl-top label{font-weight:750;color:var(--ink2)}
+.ctl-top output{font-size:11px;color:var(--teal);font-weight:800;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:4px;border-radius:4px;background:linear-gradient(90deg,#bfe8e4,#cfe0f7);outline:none;margin:4px 0 1px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--teal);box-shadow:0 2px 5px rgba(12,125,116,.3);cursor:grab}
+.g-quick{display:flex;gap:4px;margin-top:2px}
+.g-quick button{flex:1;border:1px solid var(--line);background:#f6f9fc;border-radius:7px;padding:2px 0;font-size:10.5px;color:var(--ink2);font-weight:700}
+.g-quick button:hover{background:var(--teal-s);border-color:#a9dbd5}
+.diag{border-radius:11px;padding:7px 9px;border:1px solid var(--line);background:#f8fbfd;display:flex;flex-direction:column;gap:2px;font-size:11.5px;line-height:1.5}
+.diag.ok{background:#f1fbf5;border-color:#b7e4c7}.diag.bad{background:#fff6f5;border-color:#f4c7c3}
+.diag-head{display:flex;gap:5px;align-items:flex-start;font-size:12px;color:var(--ink)}
+.diag-head b{flex:1}
+.diag-body{color:var(--ink2);font-size:11px}
+.cause{margin-top:3px;padding:5px 7px;border-radius:7px;background:rgba(255,255,255,.75);border:1px dashed #cbd5e1;font-size:10.5px;color:var(--ink2);line-height:1.55}
+.diag-tips{margin:2px 0 0 15px;color:#8b5300;font-size:10.5px;display:flex;flex-direction:column;gap:2px}
+.diag-energy{font-size:10px;color:var(--muted);border-top:1px dashed #d5dfe9;padding-top:3px;margin-top:2px}
+.play-row{display:flex;gap:5px}
+.btn{border:1px solid var(--line);background:#f4f7fb;border-radius:9px;padding:5px 4px;font-weight:800;font-size:11.5px;color:var(--ink2)}
+.btn:hover{background:#e8f0f8}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:#096861}
+.btn.wide{flex:1.45}
+.btn.violet{background:var(--violet-s);border-color:#d8c9fb;color:var(--violet)}
+.opt-row{display:flex;gap:4px;flex-wrap:wrap}
+.opt-row button{flex:1 1 46%;border:1px solid var(--line);background:#f7fafc;border-radius:7px;padding:3px 4px;font-size:10.5px;font-weight:750;color:var(--ink2)}
+.opt-row button:hover{background:var(--teal-s);border-color:#a9dbd5;color:var(--teal)}
+.seek-hint{font-size:10px;color:var(--muted);line-height:1.6;border-top:1px dashed var(--line);padding-top:5px;margin-top:auto}
+.seek-hint b{color:var(--ink2)}
+.toast{position:absolute;left:50%;top:10px;transform:translate(-50%,-10px);opacity:0;pointer-events:none;transition:.25s ease;
+  padding:6px 13px;border-radius:11px;font-size:12.5px;display:flex;gap:9px;align-items:baseline;box-shadow:var(--shadow2);white-space:nowrap;z-index:5}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.ok{background:#ecfdf5;border:1.5px solid #6ee7b7;color:#065f46}
+.toast.bad{background:#fef2f2;border:1.5px solid #fca5a5;color:#991b1b}
+.toast span{font-size:11.5px;opacity:.9}
 
-  @keyframes toyFlip{
-    0%,18%{transform:translateY(0) rotate(0deg)}
-    28%{transform:translateY(6px) rotate(-22deg)}
-    38%{transform:translateY(-10px) rotate(-70deg)}
-    58%{transform:translateY(-34px) rotate(160deg)}
-    76%{transform:translateY(-10px) rotate(300deg)}
-    88%{transform:translateY(5px) rotate(360deg)}
-    100%{transform:translateY(0) rotate(360deg)}
-  }
-  .corner-toy .flipper{transform-origin:50% 70%;animation:toyFlip 2.6s infinite ease-in-out}
+/* 工况库 / 实验记录 */
+.pane{position:absolute;inset:0;padding:10px 13px;overflow-y:auto;background:#fbfdff}
+.pane-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+.pane-head h3{font-size:14px;margin:0}
+.filters{display:flex;gap:5px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:750;color:var(--muted)}
+.filters button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.cases-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.case{text-align:left;border:1px solid var(--line);background:#fff;border-radius:11px;padding:9px 11px;display:flex;flex-direction:column;gap:3px;transition:.15s}
+.case:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:#a9dbd5}
+.case .c-top{display:flex;align-items:center;gap:5px;font-weight:800;font-size:12.5px}
+.case .c-top em{font-style:normal;margin-left:auto;font-size:10px;padding:1px 6px;border-radius:99px;font-weight:800}
+.case .c-top em.ok{background:var(--green-s);color:var(--green)}.case .c-top em.bad{background:var(--red-s);color:var(--red)}
+.case .c-cat{font-size:10px;color:var(--violet);font-weight:750}
+.case .c-params{font-size:10.5px;color:var(--muted);line-height:1.45}
+.case .c-res{font-size:11px;color:var(--ink2);line-height:1.45}
+.log-table{width:100%;border-collapse:collapse;font-size:11.5px;background:#fff;border-radius:10px;overflow:hidden}
+.log-table th{background:#1f4e79;color:#fff;padding:7px 8px;text-align:left;font-weight:750;white-space:nowrap}
+.log-table td{padding:6px 8px;border-bottom:1px solid var(--line2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.log-table tr:hover td{background:#f4f9fb}
+.empty-log{text-align:center;color:var(--muted);padding:36px 10px;font-size:13px;line-height:1.8}
+
+/* ============ 8 工况矩阵 ============ */
+.matrix-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,minmax(0,1fr));gap:8px;flex:1;min-height:0;overflow-y:auto}
+.mx-card{background:#fff;border:1px solid var(--line);border-top:3px solid var(--mc);border-radius:11px;padding:7px 10px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;gap:3px;min-height:0}
+.mx-card .mx-h{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800}
+.mx-card .mx-h em{font-style:normal;margin-left:auto;font-size:9.5px;padding:1px 6px;border-radius:99px;font-weight:800;white-space:nowrap}
+.mx-card .mx-p{font-family:var(--mono);font-size:10.5px;color:var(--blue);background:#f1f6fe;border-radius:6px;padding:2px 6px}
+.mx-card p{font-size:10.8px;line-height:1.42;color:var(--muted);flex:0 0 auto}
+.mx-card .mx-fix{font-size:10.2px;line-height:1.38;color:#7c4a05;background:var(--amber-s);border-radius:6px;padding:2px 6px}
+.mx-card .mx-f{display:flex;justify-content:space-between;align-items:center;gap:6px;border-top:1px dashed var(--line);padding-top:4px;margin-top:auto}
+.mx-card .mx-f span{font-size:10.5px;font-weight:800;color:var(--ink2)}
+.mx-card .mx-f button{border:0;background:var(--teal-s);color:var(--teal);border-radius:6px;padding:2px 8px;font-size:10px;font-weight:800}
+.mx-card .mx-f button:hover{background:var(--teal);color:#fff}
+
+/* ============ 9 敏感性 ============ */
+.sens-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;flex:1;min-height:0}
+.sens-bars{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 16px;display:flex;flex-direction:column;gap:9px;justify-content:center}
+.sb-row{display:grid;grid-template-columns:112px 1fr 62px;gap:10px;align-items:center;font-size:12px}
+.sb-row .sb-l{font-weight:750;color:var(--ink2)}
+.sb-track{height:18px;background:#f1f5f9;border-radius:6px;position:relative;overflow:hidden}
+.sb-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#0ea5a4,#2459c7)}
+.sb-row .sb-v{text-align:right;font-weight:850;color:var(--teal);font-variant-numeric:tabular-nums}
+.formula-list{display:flex;flex-direction:column;gap:8px}
+.formula-list .card{padding:10px 14px}
+.formula-list .eq{margin-top:4px}
+
+/* ============ 10 实验方案 ============ */
+.exp-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;flex:1;min-height:0}
+.exp-steps{display:flex;flex-direction:column;gap:7px}
+.exp-step{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:8px 12px;align-items:flex-start}
+.exp-step i{flex:0 0 auto;font-style:normal;width:22px;height:22px;border-radius:7px;background:var(--teal-s);color:var(--teal);
+  font-weight:850;font-size:11px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.exp-step div{font-size:12px;line-height:1.6;color:var(--ink2)}
+.exp-step b{display:block;font-size:12.5px;color:var(--ink)}
+.shot-list{display:flex;flex-direction:column;gap:6px}
+.shot{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);
+  border-radius:10px;padding:7px 11px;font-size:11.5px;line-height:1.5}
+.shot .st{font-weight:850;color:var(--teal);font-variant-numeric:tabular-nums}
+.shot .sd{color:var(--muted)}
+.shot .sk{font-size:10px;font-weight:800;background:var(--amber-s);color:var(--amber);padding:2px 7px;border-radius:99px}
+
+/* ============ 11 课堂挑战 ============ */
+.quiz-grid{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:auto auto auto;align-content:space-evenly;gap:9px;margin-top:6px;flex:1;min-height:0}
+#s12 .content{justify-content:center}
+.exp-grid .card{align-self:start}
+.exp-mini{margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.exp-mini h4{font-size:11.5px;background:#f1f6fb;color:var(--ink2);padding:6px 10px;margin:0}
+.exp-mini table{width:100%;border-collapse:collapse;font-size:11px}
+.exp-mini th,.exp-mini td{border-bottom:1px solid var(--line2);padding:5px 8px;text-align:left;color:var(--ink2)}
+.exp-mini th{color:var(--muted);font-weight:700;background:#fafcfe}
+.quiz-foot{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-top:10px;padding:8px 15px;border-radius:11px;
+  background:linear-gradient(135deg,#effaf8,#fff);border:1.5px solid #a9e0da;font-size:12px;color:var(--ink2)}
+.quiz-foot .qf-f{font-family:var(--mono);font-weight:750;color:#18364a;font-size:clamp(12.5px,1.05vw,15px)}
+.quiz-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 15px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;justify-content:center;gap:7px;min-height:0}
+.q-tag{display:inline-flex;width:27px;height:27px;border-radius:8px;background:var(--teal);color:#fff;font-weight:900;align-items:center;justify-content:center;font-size:12px}
+.q-text{font-size:clamp(12.5px,1.05vw,15px);line-height:1.6;color:var(--ink);font-weight:650}
+.q-btns{display:flex;gap:7px}
+.q-btns button{flex:1;border:1.5px solid var(--line);background:#f7fafc;border-radius:9px;padding:6px 0;font-weight:800;font-size:12px;color:var(--ink2)}
+.q-btns button:hover{background:#e8f4ff;border-color:#9cc6ff}
+.q-btns button.good{background:#dcfce7;border-color:#4ade80;color:#166534}
+.q-btns button.bad{background:#fee2e2;border-color:#f87171;color:#991b1b}
+.q-result{font-size:11.5px;line-height:1.6;color:var(--ink2);display:none}
+.q-result.show{display:block}
+.q-result b.ok{color:var(--green)}.q-result b.no{color:var(--red)}
+.verify{margin-top:5px;border:0;background:var(--teal-s);color:var(--teal);font-weight:800;font-size:11.5px;padding:4px 10px;border-radius:7px}
+.rand-box{border:1.5px dashed #a9dbd5;background:linear-gradient(135deg,#f2fbfa,#fff)}
+
+/* ============ 12 结论 / 13 文献 ============ */
+.concl-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:13px;margin-top:6px;flex:0 0 auto}
+.concl-num{display:flex;flex-direction:column;gap:7px}
+.concl-item{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 12px;align-items:flex-start}
+.concl-item i{flex:0 0 auto;font-style:normal;width:22px;height:22px;border-radius:7px;background:var(--teal);color:#fff;font-weight:850;font-size:11px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.concl-item span{font-size:clamp(12px,1vw,14.5px);line-height:1.6;color:var(--ink2)}
+.think-band{margin-top:11px;padding:11px 16px;display:flex;flex-direction:column;gap:4px}
+.think-band h3{font-size:14px;color:var(--amber)}
+.think-band p{font-size:12.5px;line-height:1.65;color:var(--ink2)}
+.ref-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ref{background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 14px;font-size:clamp(12px,1vw,14px);line-height:1.6;color:var(--ink2)}
+.ref b{color:var(--teal)}
+.thanks{text-align:center;padding:18px;font-size:14px;color:var(--muted);margin-top:12px}
+.thanks b{color:var(--teal);font-size:17px}
 </style>
 </head>
 <body>
 <div class="deck">
-  <div class="slide-wrap" id="slides">
 
-    <template id="tpl-corner">
-      <div class="corner-toy" aria-hidden="true">
-        <svg viewBox="0 0 100 100">
-          <ellipse cx="50" cy="88" rx="20" ry="5" fill="#00000012"/>
-          <g class="flipper">
-            <rect x="34" y="36" width="32" height="38" rx="12" fill="#ffd166"/>
-            <circle cx="50" cy="30" r="15" fill="#ffe08a"/>
-            <circle cx="44" cy="28" r="3" fill="#334"/>
-            <circle cx="56" cy="28" r="3" fill="#334"/>
-            <path d="M46 36 Q50 40 54 36" stroke="#e08a00" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-            <rect x="36" y="72" width="12" height="9" rx="4" fill="#ef6f4f"/>
-            <rect x="52" y="72" width="12" height="9" rx="4" fill="#ef6f4f"/>
-            <circle cx="50" cy="56" r="4" fill="#22b8a6"/>
-            <path d="M68 52 q10 -6 8 6 q-2 8 -10 6" stroke="#8ad8c8" stroke-width="3" fill="none" stroke-linecap="round"/>
-          </g>
-        </svg>
-      </div>
-    </template>
+  <!-- ============ 顶部栏 ============ -->
+  <header class="topbar">
+    <div class="brand"><span class="mark">LM20</span><span>理论力学 · 拓展讨论题 20</span><span class="sep">|</span></div>
+    <div class="crumb" id="crumb">封面 · 翻跟头动物玩具</div>
+    <div class="progress"><i id="progressBar" style="width:8%"></i></div>
+    <div class="tools">
+      <span class="clock" id="clock" title="汇报计时（点击重置）">00:00</span>
+      <button class="tool-btn" id="btnAgenda" title="目录与汇报路线 (M)">☰ 目录</button>
+      <button class="tool-btn" id="btnNotes" title="演讲备注与口播稿 (N)">▤ 备注</button>
+      <button class="tool-btn" id="btnFull" title="全屏 (F)">⛶ 全屏</button>
+      <button class="tool-btn" id="btnHelp" title="快捷键 (?)">?</button>
+    </div>
+  </header>
 
-    <template id="tpl-deco">
-      <div class="deco sun"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="24" fill="#ffd166"/><g stroke="#ffd166" stroke-width="6" stroke-linecap="round"><line x1="50" y1="8" x2="50" y2="20"/><line x1="50" y1="80" x2="50" y2="92"/><line x1="8" y1="50" x2="20" y2="50"/><line x1="80" y1="50" x2="92" y2="50"/><line x1="20" y1="20" x2="29" y2="29"/><line x1="71" y1="71" x2="80" y2="80"/><line x1="80" y1="20" x2="71" y2="29"/><line x1="29" y1="71" x2="20" y2="80"/></g></svg></div>
-      <div class="deco cloud1"><svg viewBox="0 0 120 50"><path d="M25 40 q-15 0 -15 -12 q0 -12 15 -12 q5 -12 22 -12 q18 0 22 14 q16 -2 16 12 q0 10 -14 10 z" fill="#ffffff" stroke="#d8ecff" stroke-width="2"/></svg></div>
-      <div class="deco cloud2"><svg viewBox="0 0 120 50"><path d="M25 40 q-15 0 -15 -12 q0 -12 15 -12 q5 -12 22 -12 q18 0 22 14 q16 -2 16 12 q0 10 -14 10 z" fill="#ffffff" stroke="#d8ecff" stroke-width="2"/></svg></div>
-      <div class="deco flower1"><svg viewBox="0 0 100 100"><g fill="#ffb3c7"><circle cx="50" cy="26" r="14"/><circle cx="74" cy="50" r="14"/><circle cx="50" cy="74" r="14"/><circle cx="26" cy="50" r="14"/></g><circle cx="50" cy="50" r="13" fill="#ffd166"/></svg></div>
-      <div class="deco flower2"><svg viewBox="0 0 100 100"><g fill="#b8e6ff"><circle cx="50" cy="26" r="14"/><circle cx="74" cy="50" r="14"/><circle cx="50" cy="74" r="14"/><circle cx="26" cy="50" r="14"/></g><circle cx="50" cy="50" r="13" fill="#ffd166"/></svg></div>
-      <div class="deco flower3"><svg viewBox="0 0 100 100"><g fill="#d7f5c8"><circle cx="50" cy="26" r="14"/><circle cx="74" cy="50" r="14"/><circle cx="50" cy="74" r="14"/><circle cx="26" cy="50" r="14"/></g><circle cx="50" cy="50" r="13" fill="#ffd166"/></svg></div>
-      <div class="deco star1"><svg viewBox="0 0 100 100"><path d="M50 6 L61 38 L95 38 L67 58 L78 92 L50 70 L22 92 L33 58 L5 38 L39 38 Z" fill="#ffe08a"/></svg></div>
-      <div class="deco star2"><svg viewBox="0 0 100 100"><path d="M50 6 L61 38 L95 38 L67 58 L78 92 L50 70 L22 92 L33 58 L5 38 L39 38 Z" fill="#b8e6ff"/></svg></div>
-      <div class="deco star3"><svg viewBox="0 0 100 100"><path d="M50 6 L61 38 L95 38 L67 58 L78 92 L50 70 L22 92 L33 58 L5 38 L39 38 Z" fill="#ffb3c7"/></svg></div>
-    </template>
+  <div class="slides" id="slides">
 
-    <!-- 1 封面 -->
-    <section class="slide cover active">
-      <div class="pattern"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
-      <div class="content">
-        <div class="cover-box">
-          <div>
-            <div class="badge">🐣 理论力学 · 课堂展示</div>
-            <h1>翻跟头动物玩具的<br><span>力学原理</span></h1>
-            <p style="font-size:17px;max-width:560px">
-              发条一拧，小鸭先弯腰蓄势，再腾空翻转 360°——<br>
-              背后是<b class="gold">冲量、质心抛体与角动量守恒</b>的配合。
-            </p>
-            <div class="members">
-              <div class="member"><b>题目</b>　20. 翻跟头的动物玩具</div>
-              <div class="member"><b>班级</b>　智造2505</div>
-              <div class="member"><b>成员</b>　黎雅诗 赵牧怡 葛睿琦 刘盈</div>
-              <div class="member"><b>日期</b>　2026.12.31</div>
-            </div>
-            <p class="small" style="margin-top:14px">按 → 翻页 ｜ 动画页可实时调参数、切慢速解析</p>
+    <!-- ============ 1 封面 ============ -->
+    <section class="slide cover active" id="s1" data-title="封面" data-time="0.3" data-core="1">
+      <div class="content cover-grid">
+        <div>
+          <div class="badge pill teal" style="padding:6px 14px;font-size:12.5px">🎓 西安交通大学 · 理论力学 · 拓展讨论题 20</div>
+          <h1>翻跟头动物玩具的<br><span>力学建模</span>与<em>翻转机理</em></h1>
+          <p class="lede">拧紧发条，小鸭先缓缓<b>弯腰蓄势</b>，再<b>后仰蹬地</b>，腾空翻转 360° 后稳稳落回桌面。<br>
+            一次看似简单的跳跃，背后是<b>慢蓄快放、冲量分配与角动量守恒</b>的精确配合。</p>
+          <div class="chips">
+            <span class="pill teal">核心判据　ω·v<sub>y</sub> ≥ πg</span>
+            <span class="pill amber">最少储能　E<sub>min</sub> = πgmρ / η</span>
+            <span class="pill blue">6 大交互视图 · 16 组工况</span>
+            <span class="pill violet">支持实物演示 + 慢动作标定</span>
           </div>
-          <div class="cover-art">
-            <img src="cover.jpg" alt="翻跟头小鸭" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-            <div class="cover-fallback" style="display:none">
-              <div class="big">UP! 一起翻跟斗</div>
-              <div style="color:#c87400;font-size:17px">加油奋斗鸭</div>
-              <div class="pill">想翻就翻 JUST DO IT</div>
+          <div class="members">
+            <span><b>班级</b>智造 2505</span>
+            <span><b>成员</b>黎雅诗　赵牧怡　葛睿琦　刘盈</span>
+            <span><b>汇报</b>2026.12.31（周四）</span>
+          </div>
+          <div class="start-row">
+            <button class="big-btn" id="btnStart">开始汇报 →</button>
+            <button class="ghost-btn" id="btnJumpLab">直接玩交互实验室</button>
+          </div>
+          <p class="small mt14">← → / 空格翻页　｜　M 目录　N 演讲备注　F 全屏　｜　建议汇报时长 8 分钟（含实物演示）</p>
+        </div>
+        <div class="cover-art">
+          <svg viewBox="0 0 560 480" aria-hidden="true">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f9f6"/><stop offset="1" stop-color="#ddeafa"/></linearGradient>
+              <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b5266"/><stop offset="1" stop-color="#1e2c3a"/></linearGradient>
+              <g id="duckArt">
+                <path d="M-38 6 q-14 -10 -22 4 q-6 12 -16 4" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                <ellipse cx="-22" cy="50" rx="13" ry="7" fill="#ef6f4f"/><ellipse cx="19" cy="50" rx="13" ry="7" fill="#ef6f4f"/>
+                <rect x="-38" y="-25" width="76" height="56" rx="21" fill="#ffd166" stroke="#d99a2b" stroke-width="3"/>
+                <ellipse cx="2" cy="9" rx="23" ry="15" fill="#fff3c4" opacity=".88"/>
+                <circle cx="6" cy="-43" r="24" fill="#ffe08a" stroke="#d99a2b" stroke-width="3"/>
+                <circle cx="17" cy="-47" r="4" fill="#1f2937"/><circle cx="18.4" cy="-48.4" r="1.3" fill="#fff"/>
+                <path d="M27 -41 L48 -36 L27 -31 Z" fill="#f97316"/>
+                <ellipse cx="14" cy="8" rx="10" ry="14" fill="#d99a2b" opacity=".32" transform="rotate(18 14 8)"/>
+                <circle cx="-40" cy="-9" r="6" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+              </g>
+            </defs>
+            <rect width="560" height="480" rx="24" fill="url(#sky)"/>
+            <g opacity=".3" fill="#0ea5a4"><circle cx="66" cy="66" r="2.2"/><circle cx="104" cy="66" r="2.2"/><circle cx="142" cy="66" r="2.2"/><circle cx="66" cy="104" r="2.2"/><circle cx="104" cy="104" r="2.2"/></g>
+            <path d="M112 372 Q292 -28 478 372" fill="none" stroke="#0ea5a4" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
+            <use href="#duckArt" transform="translate(150,332) rotate(-32) scale(.78)" opacity=".18"/>
+            <use href="#duckArt" transform="translate(212,226) rotate(-105) scale(.78)" opacity=".21"/>
+            <use href="#duckArt" transform="translate(294,150) rotate(-175) scale(.78)" opacity=".24"/>
+            <use href="#duckArt" transform="translate(380,214) rotate(-250) scale(.78)" opacity=".21"/>
+            <use href="#duckArt" transform="translate(440,320) rotate(-315) scale(.78)" opacity=".18"/>
+            <!-- 运动中的主体（SMIL 沿抛物线 + 自转 360°） -->
+            <g>
+              <animateMotion dur="3.4s" repeatCount="indefinite" path="M112,372 Q292,-28 478,372" keyTimes="0;1" calcMode="linear"/>
+              <g>
+                <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="3.4s" repeatCount="indefinite"/>
+                <use href="#duckArt" transform="scale(.92)"/>
+              </g>
+            </g>
+            <rect x="32" y="392" width="496" height="14" rx="7" fill="url(#desk)"/>
+            <text x="38" y="436" font-size="14" fill="#4a6072" font-weight="700">桌面 · 单边接触 N ≥ 0</text>
+            <g font-family="Cambria Math, Times New Roman, serif" font-style="italic">
+              <rect x="28" y="28" width="206" height="42" rx="13" fill="#fff" opacity=".94" stroke="#a9e0da"/>
+              <text x="44" y="57" font-size="21" fill="#0b7d74" font-weight="700">ω·v<tspan font-size="13" dy="4">y</tspan><tspan dy="-4"> ≥ πg</tspan></text>
+              <rect x="314" y="34" width="220" height="42" rx="13" fill="#fff" opacity=".94" stroke="#f3cf94"/>
+              <text x="330" y="62" font-size="20" fill="#a35a00" font-weight="700">E<tspan font-size="12" dy="4">min</tspan><tspan dy="-4"> = πgmρ / η</tspan></text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 2 汇报路线 & 实物演示 ============ -->
+    <!-- ============ 2 现象拆解 ============ -->
+    <section class="slide" id="s3" data-title="现象拆解 · 四阶段" data-time="0.8" data-core="1">
+      <div class="content">
+        <div class="kicker">01 · 现象拆解</div>
+        <h2>一个动作，四个力学阶段（点击阶段卡片查看细节）</h2>
+        <div class="phase-strip" id="phaseStrip"></div>
+        <div class="phase-detail">
+          <div class="phase-svg">
+            <svg viewBox="0 0 460 280" id="phaseSvg"></svg>
+          </div>
+          <div class="phase-info" id="phaseInfo"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4 力学模型 ============ -->
+    <section class="slide" id="s4" data-title="力学模型与假设" data-time="1.0" data-core="1">
+      <div class="content">
+        <div class="kicker">02 · 建模与假设</div>
+        <h2>抽象为「刚体 + 扭转弹簧 + 单边接触」：保留主因，忽略次因</h2>
+        <div class="model-grid">
+          <div class="diagram">
+            <svg viewBox="0 0 620 350" aria-hidden="true">
+              <defs>
+                <marker id="mRed" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#c43232"/></marker>
+                <marker id="mTeal" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#0c7d74"/></marker>
+                <marker id="mBlue" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#2459c7"/></marker>
+                <marker id="mBlueS" markerWidth="9" markerHeight="9" refX="2" refY="4.5" orient="auto"><path d="M9,0 L0,4.5 L9,9 z" fill="#2459c7"/></marker>
+                <marker id="mAmb" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#b96a06"/></marker>
+              </defs>
+              <line x1="18" y1="306" x2="602" y2="306" stroke="#334155" stroke-width="3"/>
+              <g stroke="#cbd5e1" stroke-width="1.6">
+                <line x1="30" y1="306" x2="18" y2="320"/><line x1="70" y1="306" x2="58" y2="320"/><line x1="110" y1="306" x2="98" y2="320"/>
+                <line x1="150" y1="306" x2="138" y2="320"/><line x1="190" y1="306" x2="178" y2="320"/><line x1="230" y1="306" x2="218" y2="320"/>
+                <line x1="270" y1="306" x2="258" y2="320"/><line x1="310" y1="306" x2="298" y2="320"/><line x1="350" y1="306" x2="338" y2="320"/>
+                <line x1="390" y1="306" x2="378" y2="320"/><line x1="430" y1="306" x2="418" y2="320"/><line x1="470" y1="306" x2="458" y2="320"/>
+                <line x1="510" y1="306" x2="498" y2="320"/><line x1="550" y1="306" x2="538" y2="320"/><line x1="590" y1="306" x2="578" y2="320"/>
+              </g>
+              <g transform="translate(228,224)">
+                <path d="M-60 8 q-20 -12 -32 4 q-8 14 -20 5" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                <rect x="-60" y="-38" width="120" height="92" rx="32" fill="#ffd166" stroke="#d99a2b" stroke-width="3.2"/>
+                <ellipse cx="4" cy="15" rx="36" ry="24" fill="#fff3c4" opacity=".85"/>
+                <circle cx="10" cy="-60" r="34" fill="#ffe08a" stroke="#d99a2b" stroke-width="3.2"/>
+                <circle cx="27" cy="-66" r="6" fill="#1f2937"/><circle cx="29" cy="-68" r="2" fill="#fff"/>
+                <path d="M42 -58 L73 -50 L42 -42 Z" fill="#f97316"/>
+                <ellipse cx="10" cy="15" rx="15" ry="21" fill="#d99a2b" opacity=".3" transform="rotate(18 10 15)"/>
+                <circle cx="-62" cy="-13" r="8" fill="#cbd5e1" stroke="#64748b" stroke-width="2.2"/>
+                <ellipse cx="-50" cy="70" rx="21" ry="9" fill="#ef6f4f"/><ellipse cx="29" cy="70" rx="21" ry="9" fill="#ef6f4f"/>
+              </g>
+              <g id="layerRho">
+                <circle cx="228" cy="224" r="50" fill="none" stroke="#2459c7" stroke-width="1.8" stroke-dasharray="6 6" opacity=".8"/>
+                <line x1="164" y1="86" x2="180" y2="204" stroke="#2459c7" stroke-width="1.4" stroke-dasharray="3 4"/>
+                <rect x="18" y="38" width="214" height="46" rx="9" fill="#eff6ff" stroke="#bfdbfe"/>
+                <text x="28" y="57" font-size="13.5" font-weight="800" fill="#2459c7">虚线圆：回转半径 ρ</text>
+                <text x="28" y="75" font-size="12" fill="#2459c7">I<tspan font-size="9" dy="3">C</tspan><tspan dy="-3"> = mρ²（质量分布）</tspan></text>
+              </g>
+              <circle cx="228" cy="224" r="6" fill="#0c7d74" stroke="#fff" stroke-width="2.5"/>
+              <g id="layerC">
+                <rect x="194" y="193" width="68" height="22" rx="11" fill="#fff" stroke="#9fd9d3"/>
+                <text x="228" y="209" text-anchor="middle" font-size="13" font-weight="800" fill="#0c7d74">C 质心</text>
+              </g>
+              <g id="layerForces">
+                <line x1="228" y1="224" x2="228" y2="280" stroke="#c43232" stroke-width="3" marker-end="url(#mRed)"/>
+                <text x="234" y="282" font-size="14" fill="#c43232" font-weight="800" font-style="italic">mg</text>
+                <line x1="176" y1="306" x2="176" y2="238" stroke="#0c7d74" stroke-width="3" marker-end="url(#mTeal)"/>
+                <rect x="98" y="222" width="72" height="23" rx="7" fill="#fff" stroke="#9fd9d3"/>
+                <text x="134" y="239" text-anchor="middle" font-size="14" fill="#0c7d74" font-weight="800" font-style="italic">N ≥ 0</text>
+                <circle cx="176" cy="306" r="5.5" fill="#0c7d74" stroke="#fff" stroke-width="2"/>
+                <rect x="76" y="266" width="82" height="21" rx="7" fill="#fff"/>
+                <text x="152" y="282" text-anchor="end" font-size="12.5" fill="#334155" font-weight="700">后脚支点</text>
+              </g>
+              <g id="layerR">
+                <line x1="176" y1="306" x2="176" y2="330" stroke="#2459c7" stroke-width="1.3" stroke-dasharray="3 3"/>
+                <line x1="228" y1="306" x2="228" y2="330" stroke="#2459c7" stroke-width="1.3" stroke-dasharray="3 3"/>
+                <line x1="178" y1="324" x2="226" y2="324" stroke="#2459c7" stroke-width="2.2" marker-start="url(#mBlueS)" marker-end="url(#mBlue)"/>
+                <rect x="195" y="313" width="20" height="20" fill="#fff"/>
+                <text x="205" y="329" text-anchor="middle" font-size="14" fill="#2459c7" font-weight="800" font-style="italic">r</text>
+                <rect x="242" y="312" width="324" height="23" rx="7" fill="#fff" opacity=".9"/>
+                <text x="248" y="329" font-size="12.5" fill="#2459c7" font-weight="700">力臂 r：支点到质心竖线的水平距离（决定 r·N）</text>
+              </g>
+              <g id="layerTau">
+                <path d="M 312 153 A 110 110 0 0 1 309 297" fill="none" stroke="#b96a06" stroke-width="3.2" marker-end="url(#mAmb)"/>
+                <text x="348" y="204" font-size="14" fill="#b96a06" font-weight="800">发条力矩 τ</text>
+                <text x="348" y="223" font-size="12" fill="#8a5a08">E₀ = ½k<tspan font-size="9" dy="3">θ</tspan><tspan dy="-3">θ</tspan><tspan font-size="9" dy="3">0</tspan><tspan dy="-3">²，θ</tspan><tspan font-size="9" dy="3">0</tspan><tspan dy="-3"> = 2πN</tspan></text>
+                <text x="348" y="241" font-size="12" fill="#8a5a08">慢蓄快放 · 越过死点触发</text>
+              </g>
+              <text x="22" y="26" font-size="13.5" fill="#5d6c7e" font-weight="750">图 1　蓄能前倾阶段的几何量与受力</text>
+            </svg>
+            <div class="layer-toggles" id="diagramLayers"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;min-height:0;gap:8px">
+            <div class="assump">
+              <div class="row"><i>1</i><span><b>单刚体</b>：质量 m，质心 C，转动惯量 I<sub>C</sub> = mρ²（ρ 为回转半径）。</span></div>
+              <div class="row"><i>2</i><span><b>发条 = 扭转弹簧</b>：E₀ = ½k<sub>θ</sub>θ₀²，θ₀ = 2πN；传动效率 η。</span></div>
+              <div class="row"><i>3</i><span><b>单边接触</b>：桌面刚性水平，N ≥ 0；N 降为 0 即离地；切向满足库仑摩擦 |F| ≤ μN。</span></div>
+              <div class="row"><i>4</i><span><b>蹬地短时</b>：真实接触 Δt ≈ 0.01–0.03 s（动画放慢），以竖直冲量 J 与角冲量 rJ 为输入；精细化模型保留 mgΔt 修正。</span></div>
+              <div class="row"><i>5</i><span><b>腾空二维</b>：只受重力，忽略空气阻力（Re 小、速度约 1 m/s）；运动限于竖直平面。</span></div>
+            </div>
+            <div class="ptable">
+              <div><b>50 g</b><span>质量 m</span></div><div><b>2.0 cm</b><span>回转半径 ρ</span></div>
+              <div><b>2.0 cm</b><span>力臂 r</span></div><div><b>2.5 圈</b><span>发条 N</span></div>
+              <div><b>35.0 mJ</b><span>储能 E₀</span></div><div><b>0.90</b><span>效率 η</span></div>
+            </div>
+            <div class="card accent" style="padding:9px 13px">
+              <p style="font-size:12px;line-height:1.6"><b>为什么这样简化？</b> 发条齿轮箱与外壳内部运动不直接决定腾空轨迹，只决定有多少能量、以什么力臂输入整机；抓住 <b>E₀、r、ρ、m、g</b> 五个主控量，就能得到可验证的定量判据。</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2 题目与问题 -->
-    <section class="slide">
-      <div class="pattern"></div>
+    <!-- ============ 5 分阶段推导 ============ -->
+    <section class="slide" id="s5" data-title="分阶段理论推导" data-time="1.5" data-core="1">
       <div class="content">
-        <div class="kicker">🧩 Problem</div>
-        <h2>题目：翻跟头的动物玩具</h2>
-        <div class="two">
-          <div>
-            <div class="card">
-              <h3>🔍 现象描述</h3>
-              <ol style="padding-left:20px;line-height:1.9">
-                <li>拧紧发条后，小动物<b class="cy">缓缓向前弯腰</b>；</li>
-                <li>随后<b class="cy">突然后仰</b>；</li>
-                <li>腾地一下<b class="cy">离地跃起</b>；</li>
-                <li>空中<b class="cy">翻转 360°</b> 后落回桌面。</li>
-              </ol>
-            </div>
-            <div class="card">
-              <h3>❓ 要回答的问题</h3>
-              <p>① 建立力学模型；<br>② 分析能完成动作的原因；<br>③ 起跳与翻转的定量条件是什么？</p>
-            </div>
+        <div class="kicker">03 · 核心推导</div>
+        <h2>五步推导：从「拧 2.5 圈」到「能不能翻 360°」</h2>
+        <div class="step-bar" id="stepBar"></div>
+        <div class="derive-grid" id="deriveGrid"></div>
+        <div class="chain" id="deriveChain"></div>
+      </div>
+    </section>
+
+    <!-- ============ 5b 落地自稳与两级判据 ============ -->
+    <section class="slide" id="sLand" data-title="落地自稳 · 为什么容易站稳" data-time="1.0" data-core="1">
+      <div class="content">
+        <div class="kicker">04 · 关键补充：落地自稳（原模型遗漏的原理）</div>
+        <h2>为什么实物「落地就比较稳」？—— 补上第二级判据：三支点黏弹回正</h2>
+        <div class="phase-detail">
+          <div class="phase-svg">
+            <svg viewBox="0 0 520 340" aria-hidden="true">
+              <defs>
+                <marker id="landArr" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0c7d74"/></marker>
+              </defs>
+              <rect x="0" y="0" width="520" height="340" rx="10" fill="#f6fbff"/>
+              <text x="14" y="22" font-size="12.5" font-weight="800" fill="#0b3b3a">(a) 双脚 + 弹性尾巴：柔度三支点扩大稳定域</text>
+              <line x1="14" y1="132" x2="252" y2="132" stroke="#334155" stroke-width="2.6"/>
+              <!-- 支撑多边形阴影 -->
+              <polygon points="62,132 208,132 135,74" fill="#d8f3ee" opacity=".75"/>
+              <!-- 玩具轮廓 -->
+              <g transform="translate(135,88) scale(0.85)">
+                <rect x="-46" y="-30" width="92" height="62" rx="24" fill="#ffd166" stroke="#d99a2b" stroke-width="2.6"/>
+                <circle cx="4" cy="-46" r="23" fill="#ffe08a" stroke="#d99a2b" stroke-width="2.6"/>
+                <circle cx="17" cy="-50" r="4" fill="#1f2937"/>
+                <path d="M28 -44 L48 -38 L28 -32 Z" fill="#f97316"/>
+                <path d="M-44 -6 q-24 8 -34 38" fill="none" stroke="#c07a0c" stroke-width="6" stroke-linecap="round"/>
+              </g>
+              <!-- 三点支撑标注 -->
+              <circle cx="62" cy="132" r="5" fill="#0c7d74" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="208" cy="132" r="5" fill="#0c7d74" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="92" cy="132" r="5.5" fill="#b96a06" stroke="#fff" stroke-width="1.5"/>
+              <text x="52" y="150" font-size="10.5" fill="#0c7d74" font-weight="800">前足 A</text>
+              <text x="196" y="150" font-size="10.5" fill="#0c7d74" font-weight="800">后足 B</text>
+              <text x="72" y="165" font-size="10.5" fill="#b96a06" font-weight="800">尾巴 C（弹性第三支点）</text>
+              <!-- 质心与稳定锥 -->
+              <circle cx="135" cy="88" r="5" fill="#c43232" stroke="#fff" stroke-width="1.5"/>
+              <text x="143" y="86" font-size="11" fill="#c43232" font-weight="800">C 质心</text>
+              <line x1="135" y1="88" x2="135" y2="132" stroke="#c43232" stroke-dasharray="4 3" stroke-width="1.4"/>
+              <line x1="135" y1="88" x2="62" y2="132" stroke="#2459c7" stroke-dasharray="4 3" stroke-width="1.2"/>
+              <line x1="135" y1="88" x2="208" y2="132" stroke="#2459c7" stroke-dasharray="4 3" stroke-width="1.2"/>
+              <path d="M135 122 A 26 26 0 0 0 115 130" fill="none" stroke="#2459c7" stroke-width="1.8"/>
+              <text x="155" y="127" font-size="10.5" fill="#2459c7" font-weight="800">θ_st ≈ arctan(a/h_C) ≈ 59°</text>
+              <text x="14" y="184" font-size="10.5" fill="#64788b">重心投影落在支撑多边形内 → 静态稳定；尾巴压缩吸能 → 动态回正</text>
+
+              <line x1="14" y1="194" x2="506" y2="194" stroke="#dbe5ef" stroke-width="1.2"/>
+              <text x="14" y="214" font-size="12.5" font-weight="800" fill="#0b3b3a">(b) 势阱回正：U(θ)=mgd(1−cosθ)</text>
+              <!-- 势阱曲线 -->
+              <path d="M24 232 Q 135 328 246 232" fill="none" stroke="#0c7d74" stroke-width="2.8"/>
+              <line x1="24" y1="232" x2="246" y2="232" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3"/>
+              <circle cx="135" cy="280" r="5" fill="#0c7d74"/>
+              <text x="143" y="296" font-size="10.5" fill="#0c7d74" font-weight="800">θ=0 稳定井底</text>
+              <text x="24" y="248" font-size="10" fill="#c43232">±θ_att ≈ ±57.6°</text>
+              <text x="24" y="322" font-size="10.5" fill="#64788b">倾角落入吸引盆 → 阻尼振荡回正；超出则翻越势垒倒下</text>
+
+              <line x1="266" y1="194" x2="266" y2="330" stroke="#dbe5ef" stroke-width="1.2"/>
+              <text x="278" y="214" font-size="12.5" font-weight="800" fill="#0b3b3a">(c) 尾巴刚度窗口与回正振荡</text>
+              <!-- 刚度-可靠度示意 -->
+              <line x1="286" y1="288" x2="500" y2="288" stroke="#334155" stroke-width="1.6"/>
+              <path d="M290 274 Q 320 250 348 238 L 398 238 Q 430 248 492 274" fill="none" stroke="#7145c4" stroke-width="2.4"/>
+              <rect x="348" y="234" width="50" height="56" fill="#c8f0e9" opacity=".65"/>
+              <rect x="348" y="234" width="50" height="56" fill="none" stroke="#0c7d74" stroke-width="1.5" stroke-dasharray="3 2"/>
+              <text x="350" y="230" font-size="9.5" fill="#0c7d74" font-weight="800">0.49–0.59 N/mm</text>
+              <text x="286" y="303" font-size="9.5" fill="#b96a06">太软：撑不住</text>
+              <text x="424" y="303" font-size="9.5" fill="#c43232">太硬：反弹倒</text>
+              <text x="286" y="320" font-size="10" fill="#64788b">实测可靠度 ≈ 90%（王永等, 2012）</text>
+            </svg>
           </div>
-          <div>
-            <div class="card highlight">
-              <h3>⛓ 核心物理链条</h3>
-              <p class="formula" style="line-height:2.1">
-                发条弹性势能 → 机构越过死点<br>
-                → 蹬地竖直冲量 + 角冲量<br>
-                → 离地：质心抛体 + 角动量守恒<br>
-                → 腾空时间 T 内转够 2π
+          <div class="phase-info">
+            <div class="card tealbg">
+              <h3>两级判据：先「翻到位」，再「站得住」</h3>
+              <p><b>一级（必要）</b>：ωv<sub>y</sub> ≥ πg，使滞空时间足够翻约一圈；<b>二级（充分）</b>：落地误差角落在三支点吸引盆内，且尾巴刚度适中，把剩余动能吸收并振荡回正。</p>
+              <div class="eq mt6">|Δθ| ≤ θ_att ≈ arctan(a/h<sub>C</sub>) ≈ 57.6°　且　k<sub>tail</sub> ∈ [0.45, 0.65] N/mm</div>
+            </div>
+            <div class="card">
+              <h3>三条此前没写进去的机理</h3>
+              <p>
+                ① <b>支撑多边形</b>：双脚 + 尾巴给出有限支撑域，稳定锥约 ±59°，而非「触地瞬间必须正立 ±28.8°」。<br>
+                ② <b>黏弹缓冲 + 阻尼振荡</b>：尾巴先把冲击动能存为弹性势能再缓慢释放，机身在碰撞中摇摆衰减归零，所以略小于或略大于 360° 也能站稳。<br>
+                ③ <b>单边约束解除</b>：弹簧松弛到尽头时负加速度产生向上惯性力，使 N 降为 0 而离地——「慢蓄快放」的准确力学条件。
               </p>
             </div>
+            <div class="card accent">
+              <h3>实测证据（不是我们的假设）</h3>
+              <p>王永等（2012）测得尾巴刚度 <b>0.488–0.587 N/mm</b> 时站稳可靠度约 <b>90%</b>；李凯等（2020）用 890 fps DIC 实测 ω=37.15 rad/s、v<sub>cy</sub>=0.8 m/s，并明确指出「<b>翻转略小于或略大于 360° 也能成功，靠尾或脚碰撞逐渐站稳</b>」。</p>
+            </div>
+            <div class="q-box"><b>💭 想一想：</b>为什么把尾巴换成刚性细杆，或者干脆剪掉尾巴，玩具反而更容易摔？—— 试试实验室里的尾巴刚度滑块。</div>
+          </div>
+        </div>
+        <div class="s2-tips">
+          <div class="card tealbg"><h3>✅ 修正后：符合真实玩具</h3><p>把站稳窗从 ±28.8° 放宽到 <b>±57.6°</b> 的三支点吸引盆，并加入尾巴刚度窗；只有明显差太多或缓冲失效才摔。</p></div>
+          <div class="card accent"><h3>🧪 实验可验证</h3><p>用手机慢动作看落地帧：先尾/脚触地，再摇摆 2–3 次归零；剪掉尾巴或包硬胶带对比成功率。</p></div>
+          <div class="card"><h3>📚 两级判据的意义</h3><p>腾空段决定「能不能翻过来」，落地段决定「能不能站得住」；工程上两者都要设计，缺一不可。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 6 判据与能量分配 ============ -->
+    <section class="slide" id="s6" data-title="翻转判据与能量分配" data-time="1.0" data-core="0">
+      <div class="content">
+        <div class="kicker">04 · 判据与最优分配</div>
+        <h2>为什么 r = ρ 最划算？—— 冲量在「平动」与「转动」之间的最优配比</h2>
+        <div class="criteria-grid">
+          <div class="plot-card">
+            <canvas id="uCanvas"></canvas>
+            <div class="u-row">
+              <label for="uSlider">调力臂比 u = r/ρ</label>
+              <input id="uSlider" type="range" min="0.1" max="3" step="0.02" value="1">
+              <output id="uOut">u = 1.00</output>
+            </div>
+          </div>
+          <div class="side-stack">
+            <div class="key-eq">ω·v<sub>y</sub> ≥ πg<br><span style="font-size:.68em;color:#64788b">翻 k 圈：ω·v<sub>y</sub> ≥ kπg</span></div>
             <div class="card">
-              <h3>💡 一句话本质</h3>
-              <p>这是一个<b class="gold">弹性势能 → 平动动能 + 转动动能</b>的受控转换问题。</p>
+              <h3>能量分配：平动 : 转动 = 1 : u²</h3>
+              <div class="split-bar"><i class="split-t" id="splitT" style="width:50%">平动 50%</i><i class="split-r" id="splitR" style="width:50%">转动 50%</i></div>
+              <p class="small mt6" id="splitNote">u = 1 时平动与转动各分一半能量，产品 2u/(1+u²) 取最大值 1。</p>
+            </div>
+            <div class="card accent">
+              <h3>三个设计结论</h3>
+              <div class="eq">E<sub>min</sub> = πgmρ / η　｜　r<sub>opt</sub> = ρ</div>
+              <p class="mt6">① <b>储能下限</b>与质量 m、回转半径 ρ 成正比：做轻、做紧凑，更小发条就能翻。<br>
+                 ② <b>力臂过小</b>（r→0）不转，<b>过大</b>（r→∞）跳不起来，最优在 u=1。<br>
+                 ③ n ∝ N²：发条圈数翻倍，理论圈数变四倍，因此成功窗口会随 N 变窄。</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3 动画演示（铺满放大） -->
-    <section class="slide anim-slide">
-      <div class="pattern"></div>
-      <div class="content">
-        <div class="kicker">🎬 Live Demo</div>
-        <h2 style="margin-bottom:4px">动画演示：正常速度 / 慢速解析</h2>
-        <div class="anim-layout">
-          <div class="anim-stage"><canvas id="cv" width="1000" height="640"></canvas></div>
-          <div class="anim-side">
-            <div class="card ctrl">
-              <h3 style="margin:0 0 4px">🎛 参数调节（实时）</h3>
-              <label><div class="row"><span>v_y</span><span id="vyv">1.70</span></div>
-                <input id="vy" type="range" min="0.6" max="3" step="0.05" value="1.7"></label>
-              <label><div class="row"><span>ω</span><span id="omv">20.0</span></div>
-                <input id="om" type="range" min="6" max="38" step="0.5" value="20"></label>
-              <label><div class="row"><span>g</span><span id="ggv">9.8</span></div>
-                <input id="gg" type="range" min="4" max="15" step="0.5" value="9.8"></label>
-              <div class="btns" style="margin-top:6px">
-                <button id="play">▶ 重播</button>
-                <button id="mode">🐢 慢速解析</button>
+    <!-- ============ 7 交互实验室 ============ -->
+    <section class="slide lab-slide" id="s7" data-title="交互实验室（核心）" data-time="2.5" data-core="1">
+      <div class="content lab-content">
+        <div class="lab-head">
+          <div><div class="kicker">06 · 交互实验室　核心演示</div><h2>调参数 → 看动画 → 读诊断 → 一键优化</h2></div>
+          <div class="tabs" id="labTabs">
+            <button class="tab active" data-tab="sim">▶ 实时仿真</button>
+            <button class="tab" data-tab="map">◎ 可行域</button>
+            <button class="tab" data-tab="heat">▦ 参数热力图</button>
+            <button class="tab" data-tab="sweep">📈 参数扫描</button>
+            <button class="tab" data-tab="cases">🧪 工况库</button>
+            <button class="tab" data-tab="log">📋 实验记录</button>
+          </div>
+        </div>
+        <div class="lab-grid">
+          <div class="lab-main">
+            <div class="stage" id="stage">
+              <canvas id="simCanvas"></canvas>
+              <canvas id="mapCanvas" class="hidden"></canvas>
+              <canvas id="heatCanvas" class="hidden"></canvas>
+              <canvas id="sweepCanvas" class="hidden"></canvas>
+              <div id="casesPane" class="pane hidden"></div>
+              <div id="logPane" class="pane hidden"></div>
+              <div class="layer-bar" id="simLayers"></div>
+              <div class="cycle-badge hidden" id="cycleBadge"></div>
+              <div class="ab-badge hidden" id="abBadge"></div>
+              <div id="resultToast" class="toast"></div>
+            </div>
+
+            <div class="scrub-wrap" id="scrubWrap">
+              <div class="scrub-top">
+                <button class="icon-btn primary" id="btnPlay">⏸ 暂停</button>
+                <button class="icon-btn" id="btnReplay">↺ 重播</button>
+                <button class="icon-btn" id="btnStepBack" title="后退一帧">◀|</button>
+                <button class="icon-btn" id="btnStepFwd" title="前进一帧">|▶</button>
+                <button class="icon-btn" id="btnLockA" title="把当前参数锁定为参考 A，之后改动可对比">🔒 锁定参考 A</button>
+                <button class="icon-btn" id="btnCycle" title="打开后玩具连续循环起跳并逐轮衰减">🔁 连续循环</button>
+                <button class="icon-btn" id="btnLog" title="把当前这组参数记入实验记录表">＋ 记录</button>
+                <div class="seg-speed" id="speedSeg" style="display:flex;gap:3px;background:#eef2f7;padding:2px;border-radius:8px">
+                  <button data-s="1" class="icon-btn" style="padding:2px 7px">1×</button>
+                  <button data-s="0.5" class="icon-btn" style="padding:2px 7px">0.5×</button>
+                  <button data-s="0.25" class="icon-btn" style="padding:2px 7px">0.25×</button>
+                  <button data-s="0.1" class="icon-btn" style="padding:2px 7px">0.1×</button>
+                </div>
+                <span class="scrub-time" id="scrubTime">t = 0.000 s</span>
+              </div>
+              <div class="scrub-track" id="scrubTrack" title="拖动进度条可逐帧查看任意阶段">
+                <div class="scrub-seg lean" style="left:0;width:22%"></div>
+                <div class="scrub-seg snap" style="left:22%;width:10%"></div>
+                <div class="scrub-seg flight" style="left:32%;width:48%"></div>
+                <div class="scrub-seg land" style="left:80%;width:20%"></div>
+                <div class="scrub-cursor" id="scrubCursor" style="left:0%"></div>
+              </div>
+              <div class="scrub-labels"><span>① 蓄能弯腰</span><span>② 蹬地冲量</span><span>③ 腾空翻转（匀速）</span><span>④ 落地缓冲</span></div>
+            </div>
+
+            <div class="lab-bottom" id="labBottom">
+              <div class="energy">
+                <div class="en-bar">
+                  <div class="seg spring" id="segSpring"></div><div class="seg trans" id="segTrans"></div>
+                  <div class="seg rot" id="segRot"></div><div class="seg grav" id="segGrav"></div><div class="seg loss" id="segLoss"></div>
+                </div>
+                <div class="en-legend">
+                  <span><i class="dot spring"></i>发条势能 <b id="vSpring">–</b></span>
+                  <span><i class="dot trans"></i>平动动能 <b id="vTrans">–</b></span>
+                  <span><i class="dot rot"></i>转动动能 <b id="vRot">–</b></span>
+                  <span><i class="dot grav"></i>重力势能 <b id="vGrav">–</b></span>
+                  <span><i class="dot loss"></i>耗散/内能 <b id="vLoss">–</b></span>
+                  <em>单位 mJ ｜ 总和恒等于 E₀</em>
+                </div>
+              </div>
+              <div class="stats">
+                <div class="stat"><span>v<sub>y</sub></span><b id="gVy">–</b><em>m/s</em></div>
+                <div class="stat"><span>ω</span><b id="gOm">–</b><em>rad/s</em></div>
+                <div class="stat"><span>滞空 T</span><b id="gT">–</b><em>s</em></div>
+                <div class="stat"><span>最高 H</span><b id="gH">–</b><em>cm</em></div>
+                <div class="stat"><span>误差角</span><b id="gErr">–</b><em>°</em></div>
+                <div class="stat crit-card">
+                  <div class="crit-head"><span>翻转圈数 n = ωv<sub>y</sub>/(πg)</span><b id="gN">–</b><span class="pill-res" id="gRes">–</span></div>
+                  <div class="crit-track"><div class="crit-pointer" id="critPtr"></div></div>
+                  <div class="crit-legend"><span>绿区＝三支点吸引盆 ±57.6°</span><span>A/B 差值见浮标</span></div>
+                </div>
               </div>
             </div>
-            <div class="crit">
-              <b>📏 实时判据</b><br>
-              <span class="formula" id="crit">ω·v_y/g = —</span>
-              <span id="critTag" class="tag" style="margin-left:4px">—</span>
-            </div>
-            <div class="steps">
-              <div class="step" id="s1"><b>① 蓄能前倾</b>：发条储能，质心前移，N&gt;0</div>
-              <div class="step" id="s2"><b>② 蹬地爆发</b>：竖直冲量 + 角冲量，获得 v_y 与 ω</div>
-              <div class="step" id="s3"><b>③ 腾空翻转</b>：抛体 + 角动量守恒，T=2v_y/g</div>
-              <div class="step" id="s4"><b>④ 落地复位</b>：碰撞耗散，进入下一循环</div>
-            </div>
-            <div id="status">阶段：待机</div>
           </div>
+
+          <aside class="panel">
+            <div class="panel-title"><span>🎛 参数面板（7 个可调量）</span><button class="mini-btn" id="btnReset">↺ 恢复默认</button></div>
+            <div class="ctl"><div class="ctl-top"><label for="sN">发条圈数 N</label><output id="oN">–</output></div><input id="sN" type="range" min="0" max="4.5" step="0.05" value="2.5"></div>
+            <div class="ctl"><div class="ctl-top"><label for="sRho">回转半径 ρ</label><output id="oRho">–</output></div><input id="sRho" type="range" min="1" max="4" step="0.1" value="2"></div>
+            <div class="ctl"><div class="ctl-top"><label for="sR">力臂 r（弯腰偏距）</label><output id="oR">–</output></div><input id="sR" type="range" min="0.4" max="4" step="0.05" value="2"></div>
+            <div class="ctl"><div class="ctl-top"><label for="sM">质量 m</label><output id="oM">–</output></div><input id="sM" type="range" min="20" max="150" step="1" value="50"></div>
+            <div class="ctl"><div class="ctl-top"><label for="sG">重力加速度 g</label><output id="oG">–</output></div><input id="sG" type="range" min="1.6" max="24.8" step="0.1" value="9.8">
+              <div class="g-quick"><button data-g="1.6">🌙 月球 1.6</button><button data-g="9.8">🌍 地球 9.8</button><button data-g="24.8">🪐 木星 24.8</button></div>
+            </div>
+            <div class="ctl"><div class="ctl-top"><label for="sEta">传动效率 η（摩擦/软桌面）</label><output id="oEta">–</output></div><input id="sEta" type="range" min="0.5" max="1" step="0.01" value="0.9"></div>
+            <div class="ctl"><div class="ctl-top"><label for="sTail">尾巴刚度 k<sub>tail</sub>（落地回正）</label><output id="oTail">–</output></div><input id="sTail" type="range" min="0.2" max="1.2" step="0.01" value="0.54">
+              <div class="g-quick"><button data-t="0.30">太软 0.30</button><button data-t="0.54">最佳 0.54</button><button data-t="0.90">太硬 0.90</button></div>
+            </div>
+
+            <div class="diag" id="diag">
+              <div class="diag-head"><span id="diagIcon">✅</span><b id="diagTitle">–</b></div>
+              <div class="diag-body" id="diagBody">–</div>
+              <div class="cause" id="diagCause">–</div>
+              <ul class="diag-tips" id="diagTips"></ul>
+              <div class="diag-energy" id="diagEnergy">–</div>
+            </div>
+            <div class="opt-row">
+              <button id="btnOptN" title="保持其余参数不变，求刚好翻 1 圈的最小发条圈数">✨ 求最小发条 N<sub>min</sub></button>
+              <button id="btnOptR" title="把力臂调到 r = ρ，使能量分配最优">🎯 最优力臂 r = ρ</button>
+              <button id="btnAuto" title="自动调到最接近的整圈成功窗口">🧠 智能调到成功</button>
+              <button id="btnRand">🎲 随机工况挑战</button>
+            </div>
+            <div class="seek-hint">⌨ <b>实验室快捷键</b>：<b>1</b> 蓄能　<b>2</b> 蹬地　<b>3</b> 腾空　<b>4</b> 落地（一键定格）；<b>P</b> 播放/暂停；拖动进度条逐帧观察。</div>
+          </aside>
         </div>
       </div>
     </section>
 
-    <!-- 4 模型假设 -->
-    <section class="slide">
-      <div class="pattern"></div>
+    <!-- ============ 8 工况矩阵 ============ -->
+    <section class="slide" id="s8" data-title="工况矩阵 · 成功与失效" data-time="1.2" data-core="1">
       <div class="content">
-        <div class="kicker">🧱 Model</div>
-        <h2>力学模型与基本假设</h2>
-        <div class="two">
-          <div class="card">
-            <h3>📐 简化假设</h3>
-            <ol style="padding-left:20px;line-height:1.9">
-              <li>玩具视为刚体，质量 m，质心 C，绕质心转动惯量 I_C；</li>
-              <li>发条等效为扭转弹簧，刚度 k_θ，初始角 θ₀；</li>
-              <li>桌面刚性水平，接触满足单边约束与摩擦；</li>
-              <li>蹬地时间极短，忽略重力冲量；</li>
-              <li>腾空后忽略空气阻力，仅受重力。</li>
-            </ol>
-          </div>
-          <div>
+        <div class="kicker">07 · 典型工况与失效模式</div>
+        <h2>不只是「能翻」：十二种典型作业情况揭示四类失效机理</h2>
+        <div class="matrix-grid" id="matrixGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ 9 参数敏感性 ============ -->
+    <section class="slide" id="s9" data-title="参数敏感性与设计准则" data-time="0.9" data-core="0">
+      <div class="content">
+        <div class="kicker">08 · 参数敏感性（选讲）</div>
+        <h2>谁最能影响翻转？—— 对数敏感度 ∂ln n / ∂ln x 与设计余量</h2>
+        <div class="sens-grid">
+          <div class="sens-bars" id="sensBars"></div>
+          <div class="formula-list">
+            <div class="card accent">
+              <h3>单一参数敏感度（其余不变）</h3>
+              <div class="eq">n ∝ N² · η · m⁻¹ · ρ⁻¹ · g⁻¹ · 2u/(1+u²)</div>
+              <p class="small mt6">发条圈数 <b>N 影响最灵敏（指数 +2）</b>：多拧 5%，n 涨约 10%；三支点吸引盆 |n−k|≤0.16 比早期 ±0.08 宽容，但偏差过大仍会摔出稳定域，故玩具依赖发条限位与稳定圈数。</p>
+            </div>
             <div class="card">
-              <h3>📊 关键几何量</h3>
-              <div class="fbox">质量：m<br>转动惯量：I_C<br>发条储能：E₀ = ½ k_θ θ₀²<br>起跳：v_y , ω</div>
+              <h3>稳健设计三原则</h3>
+              <p>① 让标称 n 落在<b>吸引盆中心</b>（整数圈附近），留 ±57.6° 姿态余量；<br>
+                 ② 设<b>发条限位</b>，避免 N 过大导致多翻；<br>
+                 ③ 控制 <b>ρ = r</b>、足底摩擦 μ ≥ 0.5、尾巴刚度 <b>0.49–0.59 N/mm</b>，减少 η 波动与落地反弹。</p>
             </div>
-            <div class="card highlight">
-              <h3>🧭 建模主线</h3>
-              <p>冲量定理 + 动量矩定理 → 抛体运动 + 角动量守恒 → 翻转判据</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5 阶段一/二 + 受力图 -->
-    <section class="slide">
-      <div class="pattern"></div>
-      <div class="content">
-        <div class="kicker">✍️ Derivation · 01–02</div>
-        <h2>蓄能与蹬地：能量如何变成冲量</h2>
-        <div class="grid3">
-          <div class="derive"><h3>① 蓄能前倾</h3><div class="fbox">E₀ = ½ k_θ θ₀²</div><p class="small">发条缓慢释放，质心前移降低，后足压紧；机构接近死点，准静态蓄势。</p></div>
-          <div class="derive"><h3>② 竖直冲量</h3><div class="fbox">∫(N − mg)dt = m v_y</div><p class="small">蹬地时间极短，地面法向反力 N 的冲量使质心获得竖直速度 v_y。</p></div>
-          <div class="derive"><h3>② 角冲量</h3><div class="fbox">∫ r × N dt = I_C ω</div><p class="small">反力作用线偏离质心，力臂 r 产生角冲量，使玩具后仰并获得 ω。</p></div>
-        </div>
-        <div class="two" style="margin-top:12px;flex:0 0 auto">
-          <div class="diagram">
-            <svg viewBox="0 0 420 190">
-              <defs>
-                <marker id="ar1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#e65a5a"/></marker>
-                <marker id="ar2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#22b8a6"/></marker>
-                <marker id="ar3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#3a9bff"/></marker>
-              </defs>
-              <line x1="20" y1="160" x2="400" y2="160" stroke="#cfd8e3" stroke-width="3"/>
-              <rect x="150" y="70" width="90" height="80" rx="18" fill="#ffe08a" stroke="#e0a93a" stroke-width="2"/>
-              <circle cx="195" cy="110" r="5" fill="#22b8a6"/>
-              <text x="204" y="106" font-size="12" fill="#0f9fb0">C</text>
-              <line x1="195" y1="110" x2="195" y2="155" stroke="#e65a5a" stroke-width="2.5" marker-end="url(#ar1)"/>
-              <text x="202" y="148" font-size="12" fill="#e65a5a">mg</text>
-              <line x1="195" y1="160" x2="195" y2="120" stroke="#22b8a6" stroke-width="2.5" marker-end="url(#ar2)"/>
-              <text x="202" y="132" font-size="12" fill="#18a37a">N</text>
-              <line x1="195" y1="110" x2="240" y2="160" stroke="#3a9bff" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar3)"/>
-              <text x="225" y="132" font-size="12" fill="#3a9bff">r</text>
-              <text x="30" y="30" font-size="13" fill="#7b8b9a">蹬地瞬间受力：N 与 mg，力臂 r</text>
-            </svg>
-          </div>
-          <div class="diagram">
-            <svg viewBox="0 0 420 190">
-              <defs><marker id="ar4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#ff8a4c"/></marker></defs>
-              <line x1="20" y1="160" x2="400" y2="160" stroke="#cfd8e3" stroke-width="3"/>
-              <path d="M60 150 Q180 20 330 150" stroke="#3a9bff" stroke-width="2.5" fill="none" stroke-dasharray="7 5" marker-end="url(#ar4)"/>
-              <circle cx="180" cy="70" r="5" fill="#22b8a6"/>
-              <text x="188" y="66" font-size="12" fill="#0f9fb0">C：抛体轨迹</text>
-              <path d="M170 62 a26 26 0 1 1 20 20" stroke="#ff8a4c" stroke-width="2.5" fill="none"/>
-              <text x="210" y="52" font-size="12" fill="#e08a00">ω = const</text>
-              <text x="30" y="30" font-size="13" fill="#7b8b9a">腾空：质心抛物线 + 绕质心匀速翻转</text>
-            </svg>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6 阶段三 -->
-    <section class="slide">
-      <div class="pattern"></div>
-      <div class="content">
-        <div class="kicker">✍️ Derivation · 03</div>
-        <h2>腾空翻转：抛体 + 角动量守恒</h2>
-        <div class="two">
-          <div>
-            <div class="card"><h3>📈 质心平动</h3><div class="formula-big">y(t) = y₀ + v_y t − ½ g t²</div><p class="small">离地后仅受重力，质心作抛物线运动。</p></div>
-            <div class="card"><h3>🔄 绕质心转动</h3><div class="formula-big">I_C ω = const　⇒　θ(t) = ωt</div><p class="small">重力过质心，不产生力矩；空中角速度恒定。</p></div>
-          </div>
-          <div>
-            <div class="card highlight"><h3>⏱ 腾空时间</h3><div class="formula-big">T = 2 v_y / g</div></div>
-            <div class="card highlight"><h3>🎯 360° 翻转条件</h3><div class="formula-big">ωT ≥ 2π　⇒　ω v_y ≥ π g</div></div>
-            <div class="diagram" style="margin-top:10px">
-              <svg viewBox="0 0 420 150">
-                <line x1="20" y1="120" x2="400" y2="120" stroke="#cfd8e3" stroke-width="3"/>
-                <path d="M50 115 Q200 -10 350 115" stroke="#ff8a4c" stroke-width="3" fill="none"/>
-                <circle cx="200" cy="50" r="20" fill="#dff7ee" stroke="#22b8a6" stroke-width="2"/>
-                <path d="M190 50 a14 14 0 1 0 14 -10" stroke="#22b8a6" stroke-width="2.5" fill="none"/>
-                <text x="228" y="48" font-size="13" fill="#0f9fb0">θ(t)=ωt</text>
-                <text x="40" y="28" font-size="13" fill="#7b8b9a">T 时间内转过 2π 即可落地站稳</text>
-              </svg>
+            <div class="card tealbg">
+              <h3>重力冲量修正（模型精细化）</h3>
+              <div class="eq">∫N dt = m v<sub>y</sub> + mgΔt</div>
+              <p class="small mt6">取 Δt≈0.02 s、v<sub>y</sub>≈0.79 m/s，mgΔt/(mv<sub>y</sub>) = gΔt/v<sub>y</sub> ≈ <b>25%</b>。故简化式用整体效率 η 吸收该项；若单独计地面冲量，∫N dt 应比 mv<sub>y</sub> 大 12%–37%（Δt=0.01–0.03 s）。</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 7 判据 -->
-    <section class="slide">
-      <div class="pattern"></div>
+    <!-- ============ 10 实验与视频方案 ============ -->
+    <section class="slide" id="s10" data-title="实物实验与视频测量" data-time="1.0" data-core="0">
       <div class="content">
-        <div class="kicker">🎯 Criterion</div>
-        <h2>核心判据与参数影响</h2>
-        <div class="two">
-          <div>
-            <div class="card highlight"><h3>🏁 翻转判据</h3><div class="formula-big">ω · v_y / g ≥ π</div><p class="small">v_y 决定滞空时间，ω 决定翻转快慢；二者必须匹配。</p></div>
-            <div class="card"><h3>⚡ 能量分配</h3><div class="formula-big">E₀ ≈ ½m v_y² + ½I_C ω² + E_loss</div></div>
-          </div>
+        <div class="kicker">09 · 实物验证与讲解视频方案（选讲）</div>
+        <h2>用手机 240 fps 慢动作，把模型参数「测」出来</h2>
+        <div class="exp-grid">
           <div class="card">
-            <h3>📋 参数变化趋势</h3>
-            <table>
-              <tr><th>参数</th><th>增大效果</th></tr>
-              <tr><td>v_y ↑</td><td>腾空时间变长，更易翻够 360°</td></tr>
-              <tr><td>ω ↑</td><td>翻转加快，但能量消耗增加</td></tr>
-              <tr><td>g ↑</td><td>滞空变短，判据更难满足</td></tr>
-              <tr><td>I_C ↓</td><td>同样能量获得更大 ω，更易翻</td></tr>
-            </table>
+            <h3>🔬 五步测量法（可现场演示）</h3>
+            <div class="exp-steps mt10" id="expSteps"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;min-height:0">
+            <div class="card accent">
+              <h3>🎬 若提交讲解小视频：6 镜头分镜（约 5 分钟）</h3>
+              <div class="shot-list mt10" id="shotList"></div>
+            </div>
+            <div class="card tealbg">
+              <h3>📐 不确定度速估</h3>
+              <p class="small mt6">240 fps 时间分辨率 Δt = 4.2 ms，滞空 T≈0.16 s → 相对误差 δT/T ≈ <b>2.6%</b>；由 v<sub>y</sub> = gT/2 得 δv<sub>y</sub>/v<sub>y</sub> ≈ 2.6%；n = ωv<sub>y</sub>/(πg) 的相对误差约 <b>4–6%</b>，足以区分「成功 / 差一点 / 翻过头」。</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 8 总结 -->
-    <section class="slide">
-      <div class="pattern"></div>
+    <!-- ============ 11 课堂挑战 ============ -->
+    <section class="slide" id="s11" data-title="课堂挑战 · 先猜再验" data-time="1.0" data-core="0">
       <div class="content">
-        <div class="kicker">✅ Conclusion</div>
-        <h2>总结</h2>
-        <div class="two">
-          <div class="card"><h3>🔗 动作链</h3><p class="formula" style="line-height:2.1">发条储能 → 越过死点 → 蹬地冲量<br>→ v_y + ω → 抛体 + 角动量守恒<br>→ ωv_y ≥ πg → 空中 360° → 落地复位</p></div>
-          <div>
-            <div class="card highlight"><h3>⭐ 关键结论</h3><p>① 起跳靠的是<b class="gold">冲量</b>不是持续力；<br>② 翻转靠的是<b class="gold">角动量守恒</b>；<br>③ 能否翻够 360° 由 <b class="gold">ω·v_y/g ≥ π</b> 决定。</p></div>
-            <div class="card"><h3>🛠 工程启示</h3><p>短粗体型降低 I_C、发条死点机构实现“慢蓄快放”、足底摩擦保证冲量有效——这就是小玩具能翻跟头的设计秘密。</p></div>
+        <div class="kicker">10 · 互动问答（选讲 / 现场提问）</div>
+        <h2>先猜再验：这四组参数，它能稳稳落地吗？</h2>
+        <div class="quiz-grid" id="quizGrid">
+          <div class="quiz-card" data-q="0"></div><div class="quiz-card" data-q="1"></div>
+          <div class="quiz-card" data-q="2"></div><div class="quiz-card" data-q="3"></div>
+          <div class="quiz-card rand-box" id="randCard" style="grid-column:1 / -1"></div>
+        </div>
+        <div class="quiz-foot">
+          <span class="pill teal">速算公式</span>
+          <span class="qf-f">n ≈ 1.023 × (N/2.5)² × (2.0/ρ) × (9.8/g) × (η/0.90) × [2u/(1+u²)]，u = r/ρ</span>
+          <span class="small">（ρ 单位 cm，m = 50 g）</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 12 结论 ============ -->
+    <section class="slide" id="s12" data-title="结论 · 局限 · 工程启示" data-time="0.9" data-core="1">
+      <div class="content">
+        <div class="kicker">11 · 结论与展望</div>
+        <h2>一句话带走：先算能量够不够，再算冲量怎么分</h2>
+        <div class="concl-grid">
+          <div class="concl-num">
+            <div class="concl-item"><i>1</i><span><b>能量链</b>：发条弹性势能 → 慢蓄快放 → 蹬地冲量 → 平动 + 转动动能 → 重力势能 → 落地耗散。</span></div>
+            <div class="concl-item"><i>2</i><span><b>冲量分配</b>：J = mv<sub>y</sub>、rJ = I<sub>C</sub>ω ⇒ ω = (r/ρ²)v<sub>y</sub>；力臂 r 是「转 / 不转」的旋钮。</span></div>
+            <div class="concl-item"><i>3</i><span><b>腾空判据</b>：质心抛体 T = 2v<sub>y</sub>/g，绕质心角动量守恒；翻满 360° ⇔ <b>ωv<sub>y</sub> ≥ πg</b>。</span></div>
+            <div class="concl-item"><i>4</i><span><b>优化设计</b>：E<sub>min</sub> = πgmρ/η，最优 r = ρ（平动:转动 = 1:1），n ∝ N²；落地吸引盆 ±57.6°。</span></div>
+            <div class="concl-item"><i>5</i><span><b>两级判据</b>：腾空段 ωv<sub>y</sub> ≈ πg 保证翻到位；落地由双脚 + 弹性尾巴三支点吸能回正（k<sub>tail</sub> ≈ 0.49–0.59 N/mm，可靠度约 90%），故实物落地较稳。</span></div>
+            <div class="concl-item"><i>6</i><span><b>失效边界</b>：误差超出吸引盆（如差 60° 以上或翻过头）或尾巴过软/过硬时才会摔倒；发条限位与尾部刚度同为关键设计参数。</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;min-height:0">
+            <div class="card accent">
+              <h3>🛠 工程迁移</h3>
+              <p class="mt6">① <b>单边约束离地</b>：N = 0 判据同样适用于跳跃机器人、电机跳起与蛤蟆夯；<br>
+                 ② <b>冲量分配</b>：体操空翻、跳跃机器人的起跳姿态设计；<br>
+                 ③ <b>能量预算</b>：先校核 E ≥ E<sub>min</sub>，再优化力臂与质量分布。</p>
+            </div>
+            <div class="card">
+              <h3>⚠ 模型局限与改进</h3>
+              <p class="mt6">单刚体近似忽略多构件相对运动；k<sub>θ</sub> 与 η 随圈数变化；未显式处理足底滑动与尾部黏弹碰撞。下一步可用多体动力学 + 接触力模型做数值积分，并用 240 fps 实测数据标定。</p>
+            </div>
+            <div class="card tealbg">
+              <h3>🧭 一句话总结</h3>
+              <p class="big-call" style="font-family:var(--mono);font-size:clamp(14px,1.25vw,18px);color:#0b7d74;font-weight:750;line-height:1.5">滞空时间 × 转速 ≈ 2π，<br>再由三支点缓冲振荡回正。</p>
+            </div>
           </div>
         </div>
+        <div class="card accent think-band">
+          <h3>🤔 课后思考（可在实验室直接验证）</h3>
+          <p>① 弹性尾巴换成刚性或过软，落地分别会发生什么？　② 若改用近似恒力矩的橡皮筋，n 还按 N² 增长吗？　③ 怎样从 240 fps 视频反推 E₀ 与 η？</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 13 参考文献 ============ -->
+    <section class="slide" id="s13" data-title="参考文献与模型说明" data-time="0.3" data-core="0">
+      <div class="content">
+        <div class="kicker">12 · 参考文献</div>
+        <h2>参考文献与模型边界说明</h2>
+        <div class="ref-list">
+          <div class="ref"><b>[1]</b>　王永, 田燕萍, 庄表中. 猴子玩具跳起 360° 翻跟斗能站稳——重要力学参数的优化及测试[J]. 力学与实践, 2012, 34(1): 120-121, 90. DOI: 10.6052/1000-0879-20120130.</div>
+          <div class="ref"><b>[2]</b>　李凯, 薛永江. 猴子玩具空翻 360° 站稳的实验测量[J]. 力学与实践, 2020, 42(5): 609-616. DOI: 10.6052/1000-0879-20-073.</div>
+          <div class="ref"><b>[3]</b>　The physics of articulated toys — a jumping and rotating kangaroo. arXiv:1407.3689.</div>
+          <div class="ref"><b>[4]</b>　哈尔滨工业大学理论力学教研室. 理论力学[M]. 北京: 高等教育出版社.</div>
+          <div class="ref"><b>[5]</b>　朗道, 栗弗席兹. 力学[M]. 北京: 高等教育出版社.</div>
+          <div class="ref" style="border-style:dashed"><b>模型说明</b>　本网页采用教学用「等效单刚体 + 扭转弹簧 + 单边接触 + 三支点黏弹回正」模型：k<sub>θ</sub> = 2.837×10⁻⁴ N·m/rad（使 N=2.5 圈对应 E₀≈35.0 mJ），基准 η = 0.90，m = 50 g，ρ = r = 2.0 cm，g = 9.8 m/s²，尾巴刚度 k<sub>tail</sub> = 0.54 N/mm。蹬地以冲量定理按力臂 r 分配 v<sub>y</sub> 与 ω，腾空用解析解；落地按两级判据：姿态误差 |Δθ|≤57.6°（三支点吸引盆）且尾巴刚度在 [0.45, 0.65] N/mm 内判稳，动画演示阻尼振荡回正。m、E₀ 等为典型量级，用于揭示规律与设计边界，具体实物应以慢动作实测 T、H、转角与尾巴刚度标定。</div>
+        </div>
+        <div class="thanks"><b>感谢各位老师与同学！</b><br>欢迎带着实物上台，现场用左侧实验室验证你们自己猜的参数 ✨</div>
       </div>
     </section>
 
   </div>
 
-  <div class="nav">
+  <!-- ============ 底栏 ============ -->
+  <footer class="nav">
     <div class="dots" id="dots"></div>
-    <div class="navbtns">
-      <button id="prev">← 上一页</button>
-      <button id="next">下一页 →</button>
+    <div class="navbtns"><button id="prev">← 上一页</button><button id="next">下一页 →</button></div>
+    <div class="pageno" id="pageno">1 / 13</div>
+  </footer>
+</div>
+
+<!-- ============ 备注抽屉 ============ -->
+<aside class="drawer" id="notesDrawer">
+  <h3>演讲备注 · <span id="notesTitle">–</span><button class="close-x" id="btnCloseNotes">×</button></h3>
+  <div class="meta" id="notesMeta"></div>
+  <div class="script" id="notesScript"></div>
+  <div class="block"><b>🎯 本页互动 / 实物动作</b><p id="notesAction"></p></div>
+  <div class="block"><b>⏱ 建议用时</b><p id="notesTime"></p></div>
+</aside>
+
+<!-- ============ 目录弹窗 ============ -->
+<div class="modal-bg" id="agendaModal">
+  <div class="modal">
+    <h2>汇报目录 · 13 页<span class="pill teal" style="margin-left:10px">核心 8 页 ≈ 8 分钟</span></h2>
+    <p class="small">标注「核心」的是 5–10 分钟汇报主线；标注「选讲」的可在提问或课后自行展开。点击任意页跳转。</p>
+    <div class="agenda-grid" id="agendaGrid"></div>
+  </div>
+</div>
+
+<!-- ============ 帮助弹窗 ============ -->
+<div class="modal-bg" id="helpModal">
+  <div class="modal">
+    <h2>快捷键与操作指南</h2>
+    <div class="help-grid">
+      <div class="help-row"><span>翻到下一页 / 上一页</span><span><kbd>→</kbd> <kbd>空格</kbd> / <kbd>←</kbd></span></div>
+      <div class="help-row"><span>打开目录 / 演讲备注</span><span><kbd>M</kbd> / <kbd>N</kbd></span></div>
+      <div class="help-row"><span>全屏切换</span><span><kbd>F</kbd></span></div>
+      <div class="help-row"><span>实验室：播放 / 暂停</span><span><kbd>P</kbd></span></div>
+      <div class="help-row"><span>实验室：定格到 ①②③④ 阶段</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span></div>
+      <div class="help-row"><span>实验室：拖动进度条</span><span>鼠标拖拽</span></div>
+      <div class="help-row"><span>可行域图：拖动当前点改力臂 r</span><span>鼠标拖拽</span></div>
+      <div class="help-row"><span>热力图 / 扫描图：加载参数</span><span>单击图中位置</span></div>
+      <div class="help-row"><span>计时器归零</span><span>点击顶部计时器</span></div>
+      <div class="help-row"><span>深链直达</span><span>?slide=7&amp;tab=heat</span></div>
     </div>
-    <div class="pageno" id="pageno">1 / 8</div>
   </div>
 </div>
 
 <script>
-const tplToy=document.getElementById('tpl-corner');
-const tplDeco=document.getElementById('tpl-deco');
-document.querySelectorAll('.slide').forEach(s=>{
-  s.appendChild(tplDeco.content.cloneNode(true));
-  s.appendChild(tplToy.content.cloneNode(true));
-});
+(function(){
+'use strict';
+/* ==================================================================
+   0. 常量与物理模型（网页与论文共用同一套公式与参数）
+   ================================================================== */
+const K_TH=2.837e-4;      // 等效扭转刚度 N·m/rad（N=2.5 圈 → E0≈35.0 mJ）
+const TOL=0.16;           // 落地自稳吸引盆 ±0.16 圈 = ±57.6°（三支点稳定锥 arctan(a/h_C)≈59°）
+const TAIL_LO=0.45, TAIL_HI=0.65; // 尾巴刚度有效窗 N/mm（实测 0.488–0.587 时可靠度 90%）
+const T_LEAN=0.80, T_SNAP=0.11, T_LAND=0.75;
+const THETA_LEAN=0.36, THETA_LAUNCH=-0.14;
+const PM={px:0.012, py:0.0315};
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=(x,n=2)=>Number(x).toFixed(n);
+function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 
+function derive(p){
+  const rho=p.rho/100, r=p.r/100, m=p.m/1000, g=p.g, eta=(p.eta===undefined?0.90:p.eta);
+  const tail=(p.tail===undefined?0.54:p.tail);
+  const th=2*Math.PI*p.N, E=0.5*K_TH*th*th, El=E*eta, I=m*rho*rho, u=r/rho;
+  const v=Math.sqrt(2*El/(m*(1+u*u))), om=(u*v)/rho;
+  const T=2*v/g, H=v*v/(2*g), n=om*v/(Math.PI*g);
+  const Emin=Math.PI*g*m*rho/eta, nmax=El/(Math.PI*g*m*rho);
+  const Et=0.5*m*v*v, Er=0.5*I*om*om;
+  const k=Math.max(0,Math.round(n));
+  const errDeg=n>=1 ? (n-k)*360 : (n-1)*360;
+  return {E,El,eta,tail,I,u,v,om,T,H,n,Emin,nmax,Et,Er,rho,r,m,g,th,k,errDeg,
+          tailOk:tail>=TAIL_LO&&tail<=TAIL_HI,
+          gCorr:v>1e-6?g*0.06/v:0};
+}
+function outcome(d){
+  if(d.v<0.22) return {type:'dead',k:0};
+  const k=Math.round(d.n);
+  if(k<1) return {type:'under',k:0};
+  // 两级判据：一级翻到位（圈数落入吸引盆），二级落地自稳（尾巴刚度窗）
+  if(Math.abs(d.n-k)>TOL) return d.n<k?{type:'short',k}:{type:'over',k};
+  if(!d.tailOk) return {type:'tail',k};
+  return {type:'ok',k};
+}
+
+/* ==================================================================
+   1. 演讲备注（每页口播稿、互动动作、建议时间）
+   ================================================================== */
+const NOTES={
+ s1:{script:'大家好，我们组做的是第 20 题——翻跟头动物玩具。\n这个小球或小鸭拧紧发条后会先慢慢弯腰，然后突然后仰腾空，空中翻转 360° 再稳稳落回桌面。\n今天我们用「等效刚体 + 扭转弹簧 + 单边接触」的模型，把这件事从定性现象推到一个可以定量预判的判据，还会用网页现场调参数验证。',
+  action:'如带实物：先不拧发条，展示外形、后脚支点与弹性尾巴，指出这三点支撑结构。',time:'0.3 分钟'},
+ s3:{script:'把动作切成四段：① 蓄能弯腰是慢过程，齿轮减速把发条拧紧；② 越过死点后发条猛地释放，后脚顶桌面，一次冲量同时给竖直速度 v_y 和角速度 ω；③ 离地后只受重力，质心走抛物线、绕质心角动量守恒，匀速转动；④ 落地不是「一触地定生死」——双脚与弹性尾巴构成柔度三支点，把动能吸收后在碰撞中振荡回正，下一页专门讲这个关键机理。',
+  action:'点击四张阶段卡，配合实物或动画指出每一段的受力与能量形态。',time:'0.8 分钟'},
+ s4:{script:'建模时我们保留五个主控量：质量 m、回转半径 ρ、力臂 r、发条圈数 N、重力 g，另加传动效率 η。\n把玩具视为单刚体，发条视为扭转弹簧；桌面对脚的支持力满足单边约束 N≥0，N 降到零就是离地。蹬地极短，因此用冲量处理；腾空段忽略空气阻力，只受重力。\n这些假设抓的是主要矛盾，后面第 12 页会说明局限。',
+  action:'用右上角图层按钮逐个显示/隐藏 N、mg、τ、力臂 r、回转半径 ρ，边点边讲。',time:'1.0 分钟'},
+ s5:{script:'推导分五步：第一步发条储能 E0 = ½kθ(2πN)²；第二步蹬地，竖直动量定理给 m v_y = ∫(N−mg)dt，对质心的动量矩定理给 I_C ω = rJ，于是 ω = (r/ρ²)v_y；第三步能量守恒把 v_y 与 E0 连起来；第四步腾空 T = 2v_y/g；第五步要求 ωT ≥ 2π，就得到核心判据 ωv_y ≥ πg。\n注意：这只是「翻得够不够」的必要条件，不是「站不站得稳」的充分条件——下一页补上最容易被漏掉的落地自稳原理。',
+  action:'点「逐步展开」按钮一步一步亮出公式，避免一次性铺满屏幕。',time:'1.5 分钟'},
+ sLand:{script:'这一页回答一个很自然的追问：为什么实物落地大多比较稳，而只按 ωv_y ≥ πg 算却显得很脆弱？\n原因是原模型少了一级判据。真实玩具落地后，双脚加有合适弹性的尾巴构成柔度三支点：① 几何上，重心投影落在支撑多边形内，稳定锥约 θ_st = arctan(a/h_C) ≈ 59°，远大于早期假设的 ±28.8°；② 动力学上，尾巴以弹性势能吸收落地动能，再缓慢释放，机身在碰撞中做阻尼振荡逐渐回正——文献实测「略小于或略大于 360° 也能站稳」；③ 尾巴刚度必须适中：0.488–0.587 N/mm 时站稳可靠度约 90%，太软撑不起第三支点，太硬会反弹跌倒。\n所以我们把判据升级为两级：腾空段 ωv_y ≈ πg 保证大致翻一圈，落地段由三支点吸引盆 |Δθ| ≤ 57.6° 加尾巴刚度窗保证站稳。',
+  action:'如带实物：请同学摸一下尾巴弹性，并指出两只脚 + 尾巴的三个接触点；再点实验室的尾巴刚度滑块，对比 0.30 / 0.54 / 0.90 N/mm 的落地结果。',time:'1.0 分钟（关键补充）'},
+ s6:{script:'这一页解释为什么力臂既不能太小也不能太大。定义 u = r/ρ：平动与转动分到的能量比是 1:u²，圈数正比于 2u/(1+u²)，在 u=1 即 r=ρ 时取最大值，此时能量刚好平动、转动各一半。\n拖动滑块可以看到：r 太小光跳不转，r 太大光转跳不起来，最优就在中间。',
+  action:'把 u 从 0.2 拖到 3.0，展示「平动/转动」能量条与圈数峰值。若时间紧可整页跳过。',time:'1.0 分钟（选讲）'},
+ s7:{script:'现在是重点：交互实验室。默认参数是 50 克、ρ=r=2 cm、拧 2.5 圈、效率 0.9，尾巴刚度 0.54 N/mm（落在实测有效窗内），储能约 35 mJ。\n先看动画跑完一轮：滞空 0.162 秒，转过约 368°，落地误差只有 8°，经三支点阻尼振荡回正、稳稳站住。\n接着现场改参数：把发条降到 2.25 圈——误差 62°，刚好超出吸引盆，容易摔倒；把尾巴刚度调到 0.30（太软）或 0.90（太硬）——圈数明明对，却因缓冲失效站不住；再切「可行域」和「热力图」看成功域。\n最后演示「智能调到成功」和「锁定参考 A」做 A/B 对比。',
+  action:'建议现场至少做 3 次互动：减发条、改尾巴刚度、换重力（月球/木星）。按 1/2/3/4 可一键定格到四个阶段。',time:'2.5 分钟（核心互动）'},
+ s8:{script:'这一页把「各种作业情况」归成四类机理：第一类是能量不够（欠拧、ρ 或 m 过大、桌面软导致效率下降）；第二类是圈数超出三支点吸引盆（差 62°、翻过头、连翻）；第三类是环境与重力（月球、木星）；第四类最容易被忽略——落地缓冲失效：圈数明明正确，但尾巴太软或太硬仍会摔倒。\n特别看第 2 张卡「略差也能稳」：误差 34° 依然能靠三支点摇回正，这就是实物比旧模型稳的原因。',
+  action:'挑 2 张与实物现象最接近的卡（如「临界差一点」「翻过头」）一键加载演示。',time:'1.2 分钟'},
+ s9:{script:'如果还有时间，可以补一页敏感性：n 对发条圈数 N 的指数是 +2，对 η 是 +1，对 m、ρ、g 都是 −1。\n也就是说拧发条影响最猛，同时成功窗口也最窄；工程上要靠限位结构和稳定的摩擦来保证一致性。\n这里还给出重力冲量修正：取 Δt≈0.06 s，mgΔt 约占地面冲量的 7%，说明短时近似合理但需要修正。',
+  action:'可结合公式直接回答老师可能的追问「为什么发条玩具对圈数很敏感」。',time:'0.9 分钟（选讲）'},
+ s10:{script:'最后是怎么用实验验证：手机 240 fps 从侧面拍，贴质心标记和刻度尺，量出滞空时间 T 与最高高度 H，用 v_y = gT/2 与 v_y = √(2gH) 互相校核；数转角得 ω；再由能量反推 η。\n右边还给了如果需要提交讲解小视频的 6 镜头分镜，方便没时间现场汇报时直接照着录。',
+  action:'可展示手机慢动作片段；若需交视频，按右侧分镜脚本录制即可。',time:'1.0 分钟（选讲 / 视频提交参考）'},
+ s11:{script:'留一个互动环节：请同学们先凭直觉判断这四组参数能不能稳稳落地，再点「在实验室验证」。\n特别是月球题：不减发条反而会翻 6 圈多，因为滞空时间变长了 6 倍——这正好检验大家是否真正理解了判据。',
+  action:'点名同学作答后，点击卡片里的「▶ 在实验室里验证」当场揭晓。',time:'1.0 分钟（选讲）'},
+ s12:{script:'收束到六条结论：本质是能量受控转换；力臂决定冲量怎么分；腾空段角动量守恒，判据 ωv_y ≥ πg；最优力臂 r=ρ、最少储能 πgmρ/η；站稳靠「两级判据」——吸引盆 |Δθ|≤57.6° 与尾巴刚度窗 0.45–0.65 N/mm，落地经三支点缓冲振荡回正，这才是真实玩具落地较稳的原因。\n也坦诚说明单刚体模型的局限，并给出跳跃机器人、体操空翻等工程迁移。',
+  action:'如果老师提问，可回到第 7 页实验室按问题即时演示。',time:'0.9 分钟'},
+ s13:{script:'这是参考文献与模型说明。需要强调的是，网页中的 50 g、35 mJ 等是典型量级，用来揭示规律和设计边界；若要得到某只实物玩具的精确参数，需要用慢动作实测标定。谢谢各位老师同学！',
+  action:'进入答疑；可把实物传给老师近距离观察。',time:'0.3 分钟'}
+};
+
+/* ==================================================================
+   2. 幻灯片导航 / 计时 / 备注 / 目录
+   ================================================================== */
 const slides=[...document.querySelectorAll('.slide')];
-let idx=0;
-const dots=document.getElementById('dots');
-slides.forEach((_,i)=>{
-  const d=document.createElement('div');d.className='dot'+(i===0?' active':'');
-  d.onclick=()=>go(i);dots.appendChild(d);
+const dots=$('dots');
+let idx=0, timerSec=0, timerRunning=true;
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='dot'+(s.dataset.core==='1'?' core':'')+(i===0?' active':'');
+  b.title=(i+1)+' · '+s.dataset.title;
+  b.onclick=()=>go(i);
+  dots.appendChild(b);
 });
+// 目录
+const agendaGrid=$('agendaGrid');
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='agenda-item';
+  b.innerHTML=`<div class="an">${String(i+1).padStart(2,'0')} · ${s.dataset.core==='1'?'核心':'选讲'} · ${NOTES[s.id].time}</div>
+    <div class="at">${s.dataset.title}</div><div class="ad">${NOTES[s.id].script.split('\n')[0].slice(0,42)}…</div>`;
+  b.onclick=()=>{closeModals();go(i);};
+  agendaGrid.appendChild(b);
+});
+function closeModals(){$('agendaModal').classList.remove('open');$('helpModal').classList.remove('open');}
+function toggleNotes(force){
+  const open=force===undefined?!$('notesDrawer').classList.contains('open'):force;
+  $('notesDrawer').classList.toggle('open',open);
+  $('btnNotes').classList.toggle('on',open);
+  if(open)renderNotes();
+}
+function renderNotes(){
+  const s=slides[idx], n=NOTES[s.id];
+  $('notesTitle').textContent=s.dataset.title;
+  $('notesMeta').innerHTML=`<span class="pill ${s.dataset.core==='1'?'teal':''}">${s.dataset.core==='1'?'核心主线':'选讲/备用'}</span><span class="pill amber">建议 ${n.time}</span><span class="pill">第 ${idx+1} / ${slides.length} 页</span>`;
+  $('notesScript').textContent=n.script;
+  $('notesAction').textContent=n.action;
+  $('notesTime').textContent=n.time;
+}
 function go(i){
-  idx=Math.max(0,Math.min(slides.length-1,i));
+  idx=clamp(i,0,slides.length-1);
   slides.forEach((s,k)=>s.classList.toggle('active',k===idx));
   [...dots.children].forEach((d,k)=>d.classList.toggle('active',k===idx));
-  document.getElementById('pageno').textContent=`${idx+1} / ${slides.length}`;
+  $('pageno').textContent=(idx+1)+' / '+slides.length;
+  $('crumb').textContent=(idx+1)+' · '+slides[idx].dataset.title;
+  $('progressBar').style.width=((idx+1)/slides.length*100).toFixed(1)+'%';
+  $('prev').disabled=idx===0; $('next').disabled=idx===slides.length-1;
+  labActive=slides[idx].id==='s7';
+  if(slides[idx].id==='s6')requestAnimationFrame(updateU);
+  if($('notesDrawer').classList.contains('open'))renderNotes();
+  if(labActive){ lastT=performance.now(); if(activeTab==='sim')startRun(); }
 }
-document.getElementById('prev').onclick=()=>go(idx-1);
-document.getElementById('next').onclick=()=>go(idx+1);
+$('prev').onclick=()=>go(idx-1); $('next').onclick=()=>go(idx+1);
+$('btnStart').onclick=()=>go(1); $('btnJumpLab').onclick=()=>go(slides.indexOf($('s7')));
+$('btnAgenda').onclick=()=>{$('agendaModal').classList.add('open');};
+$('btnHelp').onclick=()=>{$('helpModal').classList.add('open');};
+$('btnNotes').onclick=()=>toggleNotes();
+$('btnCloseNotes').onclick=()=>toggleNotes(false);
+$('btnFull').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();};
+$('agendaModal').onclick=e=>{if(e.target===$('agendaModal'))closeModals();};
+$('helpModal').onclick=e=>{if(e.target===$('helpModal'))closeModals();};
+$('clock').onclick=()=>{timerSec=0;renderClock();};
+function renderClock(){
+  const mm=String(Math.floor(timerSec/60)).padStart(2,'0'), ss=String(Math.floor(timerSec%60)).padStart(2,'0');
+  $('clock').textContent=mm+':'+ss;
+  $('clock').className='clock'+(timerSec>600?' over':timerSec>480?' warn':'');
+}
+setInterval(()=>{if(timerRunning&&timerSec<3600){timerSec++;renderClock();}},1000);
 document.addEventListener('keydown',e=>{
-  if(e.key==='ArrowRight'||e.key==='PageDown')go(idx+1);
-  if(e.key==='ArrowLeft'||e.key==='PageUp')go(idx-1);
+  const tag=(e.target&&e.target.tagName)||'';
+  if(tag==='INPUT'||tag==='TEXTAREA')return;
+  const k=e.key;
+  if(k==='Escape'){closeModals();toggleNotes(false);return;}
+  if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();go(idx+1);}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(idx-1);}
+  else if(k==='m'||k==='M'){$('agendaModal').classList.toggle('open');}
+  else if(k==='n'||k==='N'){toggleNotes();}
+  else if(k==='?'||k==='/' ){$('helpModal').classList.toggle('open');}
+  else if(k==='f'||k==='F'){$('btnFull').onclick();}
+  else if((k==='p'||k==='P')&&labActive&&activeTab==='sim'){e.preventDefault();togglePlay();}
+  else if(labActive&&activeTab==='sim'&&['1','2','3','4'].includes(k)){
+    e.preventDefault();
+    const m={'1':['lean',0.82],'2':['snap',0.72],'3':['flight',0.45],'4':['land',0.55]};
+    seekPhase(m[k][0],m[k][1]);
+  }
 });
 
-/* ===== 动画（放大修复） ===== */
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-const W=cv.width,H=cv.height,groundY=H-100,scale=132;
-const $=id=>document.getElementById(id);
-let vy=1.7,om=20,g=9.8,timeScale=1,slowMode=false;
-let phase='lean',t=0,xc=0,yc=0,theta=0,tau=0,omNow=0;
-const x0=220,y0=groundY-62;
+/* ==================================================================
+   3. 原第 2 页（路线图）已按需求移除
+   ================================================================== */
 
-['vy','om','gg'].forEach(id=>{
-  $(id).oninput=()=>{
-    vy=+$('vy').value;om=+$('om').value;g=+$('gg').value;
-    $('vyv').textContent=vy.toFixed(2);
-    $('omv').textContent=om.toFixed(1);
-    $('ggv').textContent=g.toFixed(1);
-    updateCrit();
-  };
-});
-$('play').onclick=reset;
-$('mode').onclick=()=>{
-  slowMode=!slowMode;timeScale=slowMode?0.25:1;
-  $('mode').textContent=slowMode?'⏩ 正常速度':'🐢 慢速解析';
-  $('mode').classList.toggle('slow',slowMode);
+/* ==================================================================
+   4. 第 3 页：四阶段交互卡
+   ================================================================== */
+const PHASES=[
+ {name:'蓄能弯腰',tag:'慢 · 准静态',eq:'E₀ = ½kθ(2πN)²',
+  body:'发条经减速齿轮带动凸轮，机身绕后脚关节缓慢前倾；质心前移、略微降低，弹簧继续蓄能，机构接近「死点」。',
+  key:'作用：把有限的发条能量慢慢存起来，并调整质心与支点的几何关系（形成力臂 r）。',
+  q:'为什么这一阶段要「慢」？—— 慢蓄可以减小齿轮功率峰值，并让姿态稳定地到达触发位置。',
+  draw:(c,W,H)=>drawPhaseToy(c,W,H,0.36,0,'lean')},
+ {name:'脱钩蹬地',tag:'瞬间 · 冲量',eq:'∫(N−mg)dt = mv_y；rJ = I_Cω',
+  body:'凸轮越过死点脱钩，发条猛拉机身向后；后脚「顶」住桌面，地面法向反力 N 在极短时间内产生大冲量 J。',
+  key:'同一份冲量 J 同时给出 v_y = J/m 与 ω = rJ/I_C，力臂 r 决定能量分给「转」的比例。',
+  q:'为什么能跳起来？—— 平均支持力 N̄ ≈ mg + mv_y/Δt 远大于重力，净向上冲量把玩具推离桌面。',
+  draw:(c,W,H)=>drawPhaseToy(c,W,H,-0.14,0,'snap')},
+ {name:'腾空翻转',tag:'守恒 · 匀速',eq:'T = 2v_y/g；θ = ωt；ωv_y ≥ πg',
+  body:'离地后只受重力：质心走抛物线，重力过质心不产生力矩，绕质心角动量 I_Cω 守恒，因此角速度恒定。',
+  key:'翻满一圈要求 ωT ≥ 2π，即 ωv_y ≥ πg；滞空时间与转速必须匹配。',
+  q:'为什么空中越转越不快也不慢？—— 忽略空气阻力时，重力对质心的力矩为零。',
+  draw:(c,W,H)=>drawPhaseToy(c,W,H,-2.6,0.5,'flight')},
+ {name:'落地回正',tag:'碰撞 · 三支点自稳',eq:'|Δθ| ≤ arctan(a/h_C) ≈ 57.6°；k_tail ∈ [0.45, 0.65] N/mm',
+  body:'双脚与有合适弹性的尾巴构成柔度三支点：脚/尾先触桌，尾巴压缩把落地动能存为弹性势能再缓慢释放，机身在碰撞中阻尼振荡回正。文献实测「略小于或略大于 360° 也能站稳」。',
+  key:'两条条件缺一不可：① 姿态误差落入三支点吸引盆（约 ±57.6°，而非 ±28.8°）；② 尾巴刚度适中，太软撑不住第三支点，太硬会反弹二次倾倒。',
+  q:'为什么把尾巴换成刚性细杆反而容易摔？—— 没有弹性缓冲，冲击动能直接变成反弹角动量。',
+  draw:(c,W,H)=>drawPhaseToy(c,W,H,0,0,'land')}
+];
+let phaseCur=0;
+const PHASE_NUMS=[
+ [['35.0 mJ','发条储能 E₀'],['2.5 圈','拧紧圈数 N'],['0.80 s','慢蓄时间'],['死点','触发位置']],
+ [['0.0395 N·s','净冲量 mv_y'],['0.79 m/s','离地 v_y'],['39.7 rad/s','角速度 ω'],['≈17 mg','平均支持力']],
+ [['0.162 s','滞空 T'],['3.2 cm','上升 H'],['368°','总转角'],['1.02 圈','圈数 n']],
+ [['31.5 mJ','待耗散动能'],['±57.6°','三支点吸引盆'],['0.54 N/mm','尾巴刚度'],['≈90%','实测站稳率']]
+];
+$('phaseStrip').innerHTML=PHASES.map((p,i)=>`<button class="phase-btn p${i+1}${i===0?' active':''}" data-i="${i}">
+  <h3><span class="no">${i+1}</span>${p.name}<small>${p.tag}</small></h3><div class="eq">${p.eq}</div></button>`).join('');
+$('phaseStrip').onclick=e=>{const b=e.target.closest('.phase-btn');if(b){phaseCur=+b.dataset.i;renderPhase();}};
+function renderPhase(){
+  [...$('phaseStrip').children].forEach((b,i)=>b.classList.toggle('active',i===phaseCur));
+  const p=PHASES[phaseCur];
+  $('phaseInfo').innerHTML=`<div class="card tealbg"><h3>${phaseCur+1} · ${p.name}　<span class="pill teal">${p.tag}</span></h3><p>${p.body}</p><div class="eq mt6">${p.eq}</div></div>
+    <div class="phase-nums">${PHASE_NUMS[phaseCur].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
+    <div class="card"><h3>力学要点</h3><p>${p.key}</p></div>
+    <div class="q-box"><b>💭 想一想：</b>${p.q}</div>`;
+  const cv=$('phaseSvg'); // SVG 直接绘制路径
+  const gy=232, cx=230;
+  let inner='';
+  inner+=`<rect x="0" y="0" width="460" height="280" rx="12" fill="#f6fbff"/>`;
+  inner+=`<line x1="16" y1="${gy}" x2="444" y2="${gy}" stroke="#334155" stroke-width="3"/>`;
+  inner+=`<text x="20" y="${gy+22}" font-size="11" fill="#64788b">桌面</text>`;
+  if(phaseCur===2){
+    inner+=`<path d="M70 ${gy-10} Q230 18 390 ${gy-10}" fill="none" stroke="#2459c7" stroke-width="2.5" stroke-dasharray="5 6"/>`;
+    const ghosts=[[125,150,-0.8],[190,80,-1.9],[265,70,-3.1],[335,130,-4.4]];
+    ghosts.forEach(g=>inner+=`<g transform="translate(${g[0]},${g[1]}) rotate(${g[2]*180/Math.PI}) scale(.55)" opacity=".22">${miniDuckSVG()}</g>`);
+    inner+=`<g transform="translate(230,88) rotate(-160) scale(.78)">${miniDuckSVG()}</g>`;
+    inner+=`<circle cx="230" cy="88" r="5" fill="#0c7d74" stroke="#fff" stroke-width="2"/>`;
+    inner+=`<text x="246" y="84" font-size="12" fill="#0c7d74" font-weight="800">C · 抛物线</text>`;
+    inner+=`<path d="M265 68 A 42 42 0 1 1 240 46" fill="none" stroke="#7145c4" stroke-width="2.5"/>`;
+    inner+=`<text x="272" y="58" font-size="12" fill="#7145c4" font-weight="800">ω = const</text>`;
+  }else if(phaseCur===1){
+    inner+=`<line x1="175" y1="${gy}" x2="175" y2="${gy-85}" stroke="#0c7d74" stroke-width="3.5" marker-end="url(#mTeal)"/>`;
+    inner+=`<text x="150" y="${gy-92}" font-size="14" fill="#0c7d74" font-weight="800">N 大冲量</text>`;
+    inner+=`<g transform="translate(228,180) rotate(-8) scale(.78)">${miniDuckSVG()}</g>`;
+    inner+=`<line x1="175" y1="${gy}" x2="228" y2="${gy}" stroke="#2459c7" stroke-width="2" stroke-dasharray="4 3"/>`;
+    inner+=`<text x="192" y="${gy+18}" font-size="12" fill="#2459c7" font-weight="800">r</text>`;
+    inner+=`<path d="M285 110 A 42 42 0 1 0 292 170" fill="none" stroke="#b96a06" stroke-width="3"/>`;
+    inner+=`<text x="298" y="146" font-size="12" fill="#b96a06" font-weight="800">τ 释放</text>`;
+  }else if(phaseCur===3){
+    inner+=`<g transform="translate(228,182) scale(.78)">${miniDuckSVG()}</g>`;
+    inner+=`<ellipse cx="228" cy="${gy+2}" rx="58" ry="7" fill="#12805a" opacity=".22"/>`;
+    inner+=`<text x="300" y="${gy-10}" font-size="12" fill="#12805a" font-weight="800">三点支撑 + 尾巴缓冲</text>`;
+    inner+=`<path d="M292 155 q18 12 4 30" fill="none" stroke="#94a3b8" stroke-width="3"/>`;
+  }else{
+    inner+=`<g transform="translate(228,184) rotate(21) scale(.78)">${miniDuckSVG()}</g>`;
+    inner+=`<line x1="175" y1="${gy}" x2="175" y2="${gy-48}" stroke="#0c7d74" stroke-width="3"/>`;
+    inner+=`<path d="M286 118 A 48 48 0 0 1 300 186" fill="none" stroke="#b96a06" stroke-width="3"/>`;
+    inner+=`<text x="306" y="150" font-size="12" fill="#b96a06" font-weight="800">缓慢蓄能</text>`;
+    inner+=`<text x="76" y="86" font-size="12" fill="#64788b">质心前移 ↓</text>`;
+    inner+=`<path d="M148 96 L168 136" stroke="#64788b" stroke-width="2" stroke-dasharray="4 4"/>`;
+  }
+  cv.innerHTML=`<defs><marker id="mTeal" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#0c7d74"/></marker></defs>`+inner;
+}
+function miniDuckSVG(){
+  return `<path d="M-38 6 q-14 -10 -22 4 q-6 12 -16 4" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="-22" cy="50" rx="13" ry="7" fill="#ef6f4f"/><ellipse cx="19" cy="50" rx="13" ry="7" fill="#ef6f4f"/>
+  <rect x="-38" y="-25" width="76" height="56" rx="21" fill="#ffd166" stroke="#d99a2b" stroke-width="3"/>
+  <circle cx="6" cy="-43" r="24" fill="#ffe08a" stroke="#d99a2b" stroke-width="3"/>
+  <circle cx="17" cy="-47" r="4" fill="#1f2937"/><path d="M27 -41 L48 -36 L27 -31 Z" fill="#f97316"/>`;
+}
+renderPhase();
+
+/* ==================================================================
+   5. 第 4 页：模型图层开关
+   ================================================================== */
+const DL=[['layerForces','N 与 mg'],['layerR','力臂 r'],['layerRho','回转半径 ρ'],['layerTau','发条力矩 τ'],['layerC','质心 C']];
+$('diagramLayers').innerHTML=DL.map(([id,name])=>`<button data-l="${id}" class="on">${name}</button>`).join('');
+$('diagramLayers').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  const on=b.classList.toggle('on');$(b.dataset.l).style.display=on?'':'none';};
+
+/* ==================================================================
+   6. 第 5 页：逐步展开推导
+   ================================================================== */
+const STEPS=[
+ {tag:'步骤 1 · 发条储能',h:'拧 N 圈存了多少能量？',eq:'E₀ = ½kθθ₀² = ½kθ(2πN)²',
+  p:'kθ = 2.837×10⁻⁴ N·m/rad；N = 2.5 圈 → E₀ ≈ 35.0 mJ。齿轮减速实现「慢蓄」.'},
+ {tag:'步骤 2 · 蹬地冲量',h:'同一次蹬地给出 v_y 与 ω',eq:'m v_y = ∫(N−mg)dt　；　I_Cω = r∫N dt',
+  p:'消去冲量得 ω = (r/ρ²)v_y（I_C = mρ²）。力臂 r 是分配平动/转动的旋钮。'},
+ {tag:'步骤 3 · 起跳能量',h:'发条能量如何分给平动与转动',eq:'½m v_y²(1 + r²/ρ²) = ηE₀　⇒　v_y = √[2ηE₀/(m(1+u²))]',
+  p:'u = r/ρ；平动能 : 转动能 = 1 : u²，两者之和 = ηE₀。'},
+ {tag:'步骤 4 · 腾空运动',h:'质心抛体 + 绕质心匀速转动',eq:'T = 2v_y/g　，　H = v_y²/(2g)　，　θ(t) = ωt',
+  p:'重力通过质心，不产生绕质心力矩 → I_Cω = const。'},
+ {tag:'步骤 5 · 翻转判据',h:'腾空时间内要转满 360°',eq:'ωT ≥ 2π　⇔　ω·v_y ≥ πg　（k 圈：≥ kπg）',
+  p:'代入步骤 2–3 得 n = ηE₀/(πgmρ) · 2u/(1+u²)。'}
+];
+$('stepBar').innerHTML=`<button class="step-chip" id="btnStepAll">全部展开</button>`+
+  STEPS.map((_,i)=>`<button class="step-chip" data-s="${i}">${i+1} ${STEPS[i].tag.split('·')[1].trim()}</button>`).join('');
+$('deriveGrid').innerHTML=STEPS.map((s,i)=>`<div class="derive d${i+1}" data-i="${i}"><div class="dtag">${s.tag}</div><h3>${s.h}</h3><div class="eq">${s.eq}</div><p>${s.p}</p></div>`).join('');
+$('deriveChain').innerHTML=`
+  <div style="font-size:12px;font-weight:850;color:var(--teal)">🔗 合并得到总判据与设计下限</div>
+  <div class="formula">n = ωT/(2π) = ωv_y/(πg) = <span class="hl">ηE₀ / (πgmρ)</span> × <span class="hl">2u/(1+u²)</span>　，　u = r/ρ</div>
+  <div class="formula">⇒ 翻一圈最少储能 <span class="hl">E<sub>min</sub> = πgmρ / η</span>　；　最优力臂 <span class="hl">r = ρ</span>（平动 : 转动 = 1 : 1）</div>
+  <div class="note">数值校验：m = 50 g，ρ = r = 2.0 cm，N = 2.5，η = 0.90 → E₀ = 35.0 mJ，E<sub>min</sub> = 34.2 mJ，v_y = 0.794 m/s，ω = 39.7 rad/s，T = 0.162 s。</div>
+  <div class="formula" style="font-size:clamp(13px,1.15vw,16px);color:#334155">ωv_y = 39.7 × 0.794 ≈ 31.5 m²/s³ ＞ πg ≈ 30.8　⇒　n = 1.023（368°），落地误差 8° → <b style="color:var(--green)">稳稳落地</b>；若 N 降到 2.25 圈，ωv_y ≈ 25.5 ＜ πg → <b style="color:var(--red)">摔倒</b>。</div>`;
+let stepsOpen=1;
+function renderSteps(){
+  [...$('deriveGrid').children].forEach((el,i)=>el.classList.toggle('open',i<stepsOpen));
+  [...$('stepBar').querySelectorAll('[data-s]')].forEach((b,i)=>b.classList.toggle('on',i<stepsOpen));
+  $('btnStepAll').classList.toggle('on',stepsOpen===STEPS.length);
+}
+$('stepBar').onclick=e=>{
+  if(e.target.id==='btnStepAll'){stepsOpen=stepsOpen===STEPS.length?1:STEPS.length;renderSteps();return;}
+  const b=e.target.closest('[data-s]');if(b){stepsOpen=+b.dataset.s+1;renderSteps();}
 };
-function reset(){phase='lean';t=0;tau=0;theta=0;xc=x0;yc=y0;omNow=0;}
-function updateCrit(){
-  const c=om*vy/g;$('crit').textContent=`ω·v_y/g = ${c.toFixed(2)}`;
-  const ok=c>=Math.PI;$('critTag').textContent=ok?'✅ 可翻360°':'❌ 不足';
-  $('critTag').className='tag'+(ok?'':' bad');
-}
-function highlight(id){['s1','s2','s3','s4'].forEach(s=>$(s).classList.toggle('active',s===id));}
+renderSteps();
 
-function drawGround(){
-  ctx.strokeStyle='#cfd8e3';ctx.lineWidth=2.5;
-  ctx.beginPath();ctx.moveTo(0,groundY);ctx.lineTo(W,groundY);ctx.stroke();
-  ctx.fillStyle='#eef4f8';ctx.fillRect(0,groundY,W,H-groundY);
-  ctx.fillStyle='#8fa1b0';ctx.font='14px system-ui';ctx.fillText('桌面',18,groundY+28);
+/* ==================================================================
+   7. 第 6 页：u = r/ρ 曲线交互
+   ================================================================== */
+const uCv=$('uCanvas');
+function drawU(){
+  if(uCv.clientWidth<30)return;
+  const {c,w:W,h:H}=ensureCanvas(uCv);
+  c.clearRect(0,0,W,H); c.fillStyle='#fff'; c.fillRect(0,0,W,H);
+  const L=52,R=18,T=26,B=38,pw=W-L-R,ph=H-T-B;
+  const uMax=3, nScale=1.25;
+  const X=u=>L+u/uMax*pw, Y=n=>H-B-n/nScale*ph;
+  c.strokeStyle='#edf1f6'; c.lineWidth=1; c.fillStyle='#8496a8'; c.font='11px system-ui';
+  for(let i=0;i<=6;i++){const u=uMax*i/6,x=X(u);c.beginPath();c.moveTo(x,T);c.lineTo(x,H-B);c.stroke();c.textAlign='center';c.fillText(u.toFixed(1),x,H-B+15);}
+  for(let k=0;k<=5;k++){const n=k/4,y=Y(n);c.beginPath();c.moveTo(L,y);c.lineTo(W-R,y);c.stroke();c.textAlign='right';c.fillText(n.toFixed(2),L-6,y+4);}
+  c.textAlign='left'; c.fillStyle='#44586c'; c.font='bold 12px "Microsoft YaHei",sans-serif';
+  c.fillText('力臂比 u = r / ρ',L+pw/2-48,H-5);
+  c.save();c.translate(13,T+ph/2+28);c.rotate(-Math.PI/2);c.fillText('相对圈数 n / n_max',0,0);c.restore();
+  // 有效系数曲线
+  c.beginPath();
+  for(let i=0;i<=240;i++){const u=uMax*i/240,f=2*u/(1+u*u),x=X(u),y=Y(f);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);}
+  c.strokeStyle='#0c7d74'; c.lineWidth=3; c.stroke();
+  // 峰值点
+  c.beginPath();c.arc(X(1),Y(1),6,0,6.2832);c.fillStyle='#b96a06';c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();
+  c.fillStyle='#b96a06';c.font='bold 11.5px "Microsoft YaHei",sans-serif';c.fillText('★ 最优 u = 1（r = ρ）',X(1)-118,Y(1)-14);
+  // 当前点
+  const u=+$('uSlider').value, f=2*u/(1+u*u);
+  c.save();c.setLineDash([4,4]);c.strokeStyle='rgba(36,89,199,.5)';c.lineWidth=1.4;
+  c.beginPath();c.moveTo(X(u),H-B);c.lineTo(X(u),Y(f));c.stroke();c.restore();
+  c.beginPath();c.arc(X(u),Y(f),7,0,6.2832);c.fillStyle='#2459c7';c.fill();c.strokeStyle='#fff';c.lineWidth=2.5;c.stroke();
+  const labY=H-B-20, labX=L+10;
+  c.fillStyle='rgba(255,255,255,.9)';c.fillRect(labX-3,labY-12,186,17);
+  c.fillStyle='#2459c7';c.font='bold 12px "Microsoft YaHei",sans-serif';
+  c.fillText(`当前 u=${u.toFixed(2)} → 效率 ${(f*100).toFixed(0)}%`,labX,labY);
+  c.fillStyle='#64788b';c.font='11px "Microsoft YaHei",sans-serif';c.fillText('n / n_max = 2u/(1+u²)',L,18);
 }
-function drawArrow(x1,y1,x2,y2,color,label){
-  ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2.6;
-  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
-  const ang=Math.atan2(y2-y1,x2-x1);
-  ctx.beginPath();ctx.moveTo(x2,y2);
-  ctx.lineTo(x2-12*Math.cos(ang-0.4),y2-12*Math.sin(ang-0.4));
-  ctx.lineTo(x2-12*Math.cos(ang+0.4),y2-12*Math.sin(ang+0.4));
-  ctx.closePath();ctx.fill();
-  if(label){ctx.font='15px system-ui';ctx.fillText(label,x2+8,y2+6);}
+function updateU(){
+  const u=+$('uSlider').value, pt=100/(1+u*u), pr=100*u*u/(1+u*u);
+  $('uOut').textContent='u = '+u.toFixed(2)+'　·　n/n_max = '+fmt(2*u/(1+u*u),3);
+  $('splitT').style.width=pt.toFixed(1)+'%'; $('splitT').textContent='平动 '+pt.toFixed(0)+'%';
+  $('splitR').style.width=pr.toFixed(1)+'%'; $('splitR').textContent='转动 '+pr.toFixed(0)+'%';
+  $('splitNote').textContent=Math.abs(u-1)<0.06?'u ≈ 1：平动与转动各分一半能量，2u/(1+u²) 达到最大值 1，最划算。':
+    (u<1?`u < 1：能量偏向平动（${pt.toFixed(0)}%），跳得高但转得慢，容易「翻不过去」。`:`u > 1：能量偏向转动（${pr.toFixed(0)}%），转得快但滞空太短，也翻不满一圈。`);
+  drawU();
 }
-function drawToy(x,y,th){
-  ctx.save();ctx.translate(x,y);ctx.rotate(th);
-  ctx.fillStyle='#ffd166';
-  ctx.beginPath();ctx.roundRect(-36,-44,72,78,16);ctx.fill();
-  ctx.fillStyle='#ffe08a';
-  ctx.beginPath();ctx.arc(0,-55,25,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#e9a93a';
-  ctx.beginPath();ctx.arc(-17,-73,9,0,7);ctx.arc(17,-73,9,0,7);ctx.fill();
-  ctx.fillStyle='#223';
-  ctx.beginPath();ctx.arc(-9,-59,4,0,7);ctx.arc(9,-59,4,0,7);ctx.fill();
-  ctx.fillStyle='#ef6f4f';
-  ctx.beginPath();ctx.roundRect(-25,32,21,17,6);ctx.roundRect(4,32,21,17,6);ctx.fill();
-  ctx.strokeStyle='#8a94a0';ctx.lineWidth=2.5;
-  ctx.beginPath();ctx.arc(0,0,8,0,7);ctx.stroke();
-  ctx.strokeStyle='#22b8a6';ctx.lineWidth=2.2;
-  ctx.beginPath();ctx.moveTo(-13,0);ctx.lineTo(13,0);ctx.moveTo(0,-13);ctx.lineTo(0,13);ctx.stroke();
-  ctx.fillStyle='#22b8a6';ctx.beginPath();ctx.arc(0,0,4,0,7);ctx.fill();
-  if(slowMode){
-    drawArrow(0,0,0,64,'#e65a5a','mg');
-    ctx.fillStyle='#0f9fb0';ctx.font='15px system-ui';ctx.fillText('C',14,-12);
-  }
-  ctx.restore();
-}
-function drawTrail(){
-  ctx.strokeStyle='rgba(58,155,255,.38)';ctx.lineWidth=2;ctx.setLineDash([7,6]);
-  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(xc,yc);ctx.stroke();ctx.setLineDash([]);
-}
-function drawPredict(){
-  const T=2*vy/g;ctx.strokeStyle='rgba(47,58,69,.15)';ctx.lineWidth=1.6;
-  ctx.beginPath();
-  for(let s=0;s<=T;s+=0.02){
-    const xx=x0+0.85*scale*s,yy=y0-vy*scale*s+0.5*g*scale*s*s;
-    if(s===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);
-  }
-  ctx.stroke();
-}
-function overlayFormula(lines,x=W-470,y=28){
-  if(!slowMode)return;
-  const pad=18,lh=30,h=lines.length*lh+pad*2,w=440;
-  ctx.fillStyle='rgba(255,255,255,.94)';
-  ctx.strokeStyle='rgba(34,184,166,.55)';ctx.lineWidth=1.5;
-  ctx.beginPath();ctx.roundRect(x,y,w,h,14);ctx.fill();ctx.stroke();
-  ctx.font='16px Georgia';ctx.fillStyle='#c87400';
-  lines.forEach((ln,i)=>ctx.fillText(ln,x+pad,y+pad+24+i*lh));
-}
-function loop(){
-  requestAnimationFrame(loop);
-  const dt=(1/60)*timeScale;
-  ctx.clearRect(0,0,W,H);drawGround();
+$('uSlider').oninput=updateU;
 
-  if(phase==='lean'){
-    highlight('s1');t+=dt;
-    const dur=1.1,p=Math.min(t/dur,1);
-    theta=(Math.PI/4.6)*Math.sin(p*Math.PI/2);
-    yc=y0+6*Math.sin(p*Math.PI);
-    xc=x0-7*Math.sin(p*Math.PI/2);
-    drawToy(xc,yc,theta);
-    if(slowMode){
-      drawArrow(xc,yc+44,xc,yc+86,'#22b8a6','N');
-      overlayFormula(['① 蓄能前倾（准静态）','E₀ = ½kθ·θ₀²  发条储能','质心前移降低；N > 0，后足压紧','越过死点后触发释放']);
-    }
-    if(p>=1){phase='trigger';t=0;}
-  }
-  else if(phase==='trigger'){
-    highlight('s2');t+=dt;
-    const dur=0.16,p=Math.min(t/dur,1);
-    theta=-1.0*p*p;
-    yc=y0-16*Math.sin(p*Math.PI);
-    drawToy(xc,yc,theta);
-    ctx.strokeStyle=`rgba(255,138,76,${1-p})`;ctx.lineWidth=3.5;
-    ctx.beginPath();ctx.ellipse(xc,groundY,84*p,22*p,0,0,7);ctx.stroke();
-    if(slowMode){
-      drawArrow(xc,yc+34,xc,yc-70,'#22b8a6','N↑');
-      ctx.strokeStyle='#3a9bff';ctx.lineWidth=2.6;
-      ctx.beginPath();ctx.arc(xc,yc,58,-Math.PI/2,-Math.PI/2+1.5*p);ctx.stroke();
-      ctx.fillStyle='#3a9bff';ctx.font='16px system-ui';ctx.fillText('ω',xc+64,yc-56);
-      overlayFormula(['② 越过死点 · 蹬地爆发','∫(N−mg)dt = m·v_y  （竖直冲量）','∫ r×N dt = I_C·ω  （对质心角冲量）','瞬间同时获得 v_y 与后仰 ω']);
-    }
-    if(p>=1){omNow=om;tau=0;phase='flight';}
-  }
-  else if(phase==='flight'){
-    highlight('s3');tau+=dt;
-    yc=y0-vy*scale*tau+0.5*g*scale*tau*tau;
-    xc=x0+0.85*scale*tau;
-    theta=-1.0+omNow*tau;
-    drawPredict();drawTrail();drawToy(xc,yc,theta);
-    if(slowMode){
-      const vyNow=vy-g*tau;
-      drawArrow(xc,yc,xc,yc-vyNow*42,'#3a9bff','v_y');
-      ctx.strokeStyle='#3a9bff';ctx.lineWidth=2.6;
-      ctx.beginPath();ctx.arc(xc,yc,58,-Math.PI/2,-Math.PI/2+1.2*Math.sin(tau*7));ctx.stroke();
-      ctx.fillStyle='#3a9bff';ctx.font='16px system-ui';ctx.fillText('ω',xc+64,yc-56);
-      overlayFormula(['③ 腾空翻转','y(t) = y₀ + v_y·t − ½g·t²  （质心抛体）','θ(t) = ω·t   （I_C·ω = const）','T = 2v_y/g','360°条件：ω·v_y/g ≥ π']);
-    }
-    if(yc>=y0&&tau>0.12){phase='land';t=0;}
-  }
-  else if(phase==='land'){
-    highlight('s4');t+=dt;
-    const dur=0.42,p=Math.min(t/dur,1);
-    const squash=1-0.18*Math.exp(-5*p)*Math.cos(12*p);
-    ctx.save();ctx.translate(xc,y0+54);ctx.scale(1,squash);ctx.translate(-xc,-(y0+54));
-    drawToy(xc,yc,theta);ctx.restore();
-    if(slowMode){
-      overlayFormula(['④ 落地缓冲与复位','碰撞冲量耗散动能：ΔE = ∫ N·δ dt','脚部弹性压缩，机构回到初始位形','进入下一循环']);
-    }
-    if(p>=1)reset();
-  }
-  const names={lean:'① 蓄能前倾',trigger:'② 蹬地爆发',flight:'③ 腾空翻转',land:'④ 落地复位'};
-  $('status').textContent=`阶段：${names[phase]} ｜ 速度：${slowMode?'慢速 0.25×（画布内同步公式）':'正常 1×'}`;
-  updateCrit();
+/* ==================================================================
+   8. 交互实验室：核心状态与物理仿真
+   ================================================================== */
+const S={N:2.5,rho:2.0,r:2.0,m:50,g:9.8,eta:0.90,tail:0.54};
+const DEFAULTS=Object.assign({},S);
+let labActive=false, activeTab='sim', speed=0.25, lastT=performance.now();
+let d=derive(S), refA=null, logs=[], cycleMode=false;
+const layers={vec:true,trail:true,energy:true,ring:true,grid:true};
+const run={playing:true,phase:'lean',t:0,theta:0,x:0,y:0,x0:0,y0:0,trail:[],ghosts:[],land:null,cycle:1};
+
+function comPos(theta){const c=Math.cos(theta),s=Math.sin(theta);return [PM.px*c+PM.py*s, PM.px*s-PM.py*c];}
+function showToast(o){
+  const el=$('resultToast');
+  if(o.type==='ok'){el.className='toast ok show';el.innerHTML=`<b>✓ 稳稳落地</b><span>翻转 ${fmt(d.n)} 圈 · 误差 ${fmt(Math.abs(d.errDeg),0)}° · 三支点回正</span>`;}
+  else if(o.type==='dead'){el.className='toast bad show';el.innerHTML=`<b>✗ 没跳起来</b><span>发条能量不足，原地趴倒</span>`;}
+  else if(o.type==='tail'){el.className='toast bad show';el.innerHTML=`<b>✗ 落地回正失败</b><span>圈数对，但尾巴${S.tail<TAIL_LO?'太软撑不住第三支点':'太硬反弹跌倒'}</span>`;}
+  else{el.className='toast bad show';el.innerHTML=`<b>✗ 摔倒</b><span>转过 ${fmt(d.n*360,0)}°（${fmt(d.n)} 圈），超出三支点吸引盆</span>`;}
 }
-reset();updateCrit();loop();
+function hideToast(){$('resultToast').classList.remove('show');}
+function startRun(keepCycle){
+  d=derive(S);
+  if(!keepCycle)run.cycle=1;
+  run.playing=true;run.phase='lean';run.t=0;run.theta=0;
+  run.thetaLean=THETA_LEAN;run.thetaLaunch=THETA_LAUNCH;
+  run.trail=[];run.ghosts=[];run.land=null;hideToast();
+  const c0=comPos(run.thetaLaunch);run.x0=c0[0];run.y0=c0[1];run.x=run.x0;run.y=run.y0;
+  $('btnPlay').textContent='⏸ 暂停';
+  updateCycleBadge();
+}
+function updateCycleBadge(){
+  const el=$('cycleBadge');
+  if(cycleMode&&run.cycle>1){el.classList.remove('hidden');el.textContent=`🔁 第 ${run.cycle} 轮 · 有效圈数 N = ${fmt(S.N*Math.pow(0.96,run.cycle-1))}`;}
+  else el.classList.add('hidden');
+}
+function prepareGhosts(){
+  run.ghosts=[];const dth=Math.PI/4;
+  for(let k=1;k*dth<=d.om*d.T+0.001;k++)run.ghosts.push(run.thetaLaunch-k*dth);
+}
+function finishFlight(){
+  const thL=run.thetaLaunch-d.om*d.T;
+  let w=thL%(2*Math.PI);if(w>Math.PI)w-=2*Math.PI;if(w<-Math.PI)w+=2*Math.PI;
+  const o=outcome(d);
+  run.land={ok:o.type==='ok',th:w,target:w>=0?Math.PI/2:-Math.PI/2};
+  run.theta=w;run.x=run.x0;run.y=run.y0;run.phase='land';run.t=0;
+  showToast(o);
+}
+function stepRun(dtP,dtReal){
+  if(!run.playing)return;
+  if(run.phase==='lean'){
+    run.t+=dtP;const p=Math.min(run.t/T_LEAN,1);
+    run.theta=run.thetaLean*Math.sin(p*Math.PI/2);
+    if(p>=1){run.phase='snap';run.t=0;}
+  }else if(run.phase==='snap'){
+    run.t+=dtP;const p=Math.min(run.t/T_SNAP,1);
+    run.theta=run.thetaLean+(run.thetaLaunch-run.thetaLean)*p*p;
+    if(p>=1){const c0=comPos(run.thetaLaunch);run.x0=c0[0];run.y0=c0[1];run.x=run.x0;run.y=run.y0;prepareGhosts();run.phase='flight';run.t=0;run.trail=[];}
+  }else if(run.phase==='flight'){
+    run.t+=dtP;
+    if(run.t>=d.T){run.t=d.T;finishFlight();return;}
+    const t=run.t;run.x=run.x0;run.y=run.y0-d.v*t+0.5*d.g*t*t;run.theta=run.thetaLaunch-d.om*t;run.trail.push([run.x,run.y]);
+  }else if(run.phase==='land'){
+    run.t+=dtReal;const p=Math.min(run.t/T_LAND,1);
+    if(run.land.ok){run.theta=run.land.th*Math.exp(-6*p)*Math.cos(8*p);run.y=run.y0;}
+    else{const e=p*p*(3-2*p);run.theta=run.land.th+(run.land.target-run.land.th)*e;run.y=run.y0+0.009*e;}
+    if(p>=1){
+      if(cycleMode&&run.land.ok&&run.cycle<6&&S.N*Math.pow(0.96,run.cycle)>0.2){
+        run.cycle++;d=derive(Object.assign({},S,{N:S.N*Math.pow(0.96,run.cycle-1)}));
+        run.phase='lean';run.t=0;run.theta=0;run.trail=[];run.ghosts=[];run.land=null;updateCycleBadge();
+      }else{run.phase='done';run.playing=false;$('btnPlay').textContent='▶ 播放';}
+    }
+  }
+}
+// 用统一进度坐标 q∈[0,1] 实现拖条 / 定格 / 逐帧
+function qOfRun(){
+  if(run.phase==='lean')return clamp(run.t/T_LEAN,0,1)*0.22;
+  if(run.phase==='snap')return 0.22+clamp(run.t/T_SNAP,0,1)*0.10;
+  if(run.phase==='flight')return 0.32+clamp(run.t/d.T,0,1)*0.48;
+  return 0.80+clamp(run.t/T_LAND,0,1)*0.20;
+}
+function seekQ(q){
+  q=clamp(q,0,1);d=derive(S);run.playing=false;$('btnPlay').textContent='▶ 播放';hideToast();
+  run.cycle=1;updateCycleBadge();
+  if(q<0.22){
+    run.phase='lean';run.t=T_LEAN*(q/0.22);run.theta=run.thetaLean*Math.sin(run.t/T_LEAN*Math.PI/2);
+  }else if(q<0.32){
+    run.phase='snap';run.t=T_SNAP*((q-0.22)/0.10);const p=run.t/T_SNAP;
+    run.theta=run.thetaLean+(run.thetaLaunch-run.thetaLean)*p*p;
+  }else{
+    const c0=comPos(run.thetaLaunch);run.x0=c0[0];run.y0=c0[1];
+    prepareGhosts();run.trail=[];
+    if(q<0.80){
+      run.phase='flight';run.t=d.T*((q-0.32)/0.48);
+      const t=run.t;run.x=run.x0;run.y=run.y0-d.v*t+0.5*d.g*t*t;run.theta=run.thetaLaunch-d.om*t;
+      for(let tt=0;tt<=t+1e-9;tt+=Math.max(0.001,t/180))run.trail.push([run.x,run.y0-d.v*tt+0.5*d.g*tt*tt]);
+    }else{
+      finishFlight();run.t=T_LAND*((q-0.80)/0.20);const p=run.t/T_LAND;
+      if(run.land.ok){run.theta=run.land.th*Math.exp(-6*p)*Math.cos(8*p);run.y=run.y0;}
+      else{const e=p*p*(3-2*p);run.theta=run.land.th+(run.land.target-run.land.th)*e;run.y=run.y0+0.009*e;}
+    }
+  }
+  updateScrub();
+}
+function seekPhase(ph,frac){const m={lean:0.11,snap:0.27,flight:0.32+0.48*frac,land:0.80+0.20*frac};seekQ(m[ph]!==undefined?m[ph]:0.5);}
+function updateScrub(){
+  $('scrubCursor').style.left=(qOfRun()*100).toFixed(2)+'%';
+  $('scrubTime').textContent='t = '+run.t.toFixed(3)+' s　｜　'+({lean:'① 蓄能',snap:'② 蹬地',flight:'③ 腾空',land:'④ 落地',done:'④ 结束'}[run.phase]||'');
+}
+let draggingScrub=false;
+$('scrubTrack').addEventListener('pointerdown',e=>{draggingScrub=true;$('scrubTrack').setPointerCapture(e.pointerId);seekQ((e.clientX-e.target.closest('.scrub-track').getBoundingClientRect().left)/e.target.closest('.scrub-track').clientWidth);});
+$('scrubTrack').addEventListener('pointermove',e=>{if(draggingScrub)seekQ((e.clientX-e.target.closest('.scrub-track').getBoundingClientRect().left)/e.target.closest('.scrub-track').clientWidth);});
+$('scrubTrack').addEventListener('pointerup',()=>{draggingScrub=false;});
+function togglePlay(){if(run.phase==='done'){startRun();return;}run.playing=!run.playing;$('btnPlay').textContent=run.playing?'⏸ 暂停':'▶ 播放';}
+$('btnPlay').onclick=togglePlay; $('btnReplay').onclick=()=>startRun();
+$('btnStepBack').onclick=()=>seekQ(qOfRun()-0.008); $('btnStepFwd').onclick=()=>seekQ(qOfRun()+0.008);
+$('btnCycle').onclick=()=>{cycleMode=!cycleMode;$('btnCycle').classList.toggle('primary',cycleMode);startRun();};
+$('btnLockA').onclick=()=>{
+  refA=refA?null:Object.assign({},S);
+  $('btnLockA').classList.toggle('primary',!!refA);
+  $('btnLockA').textContent=refA?'🔓 清除参考 A':'🔒 锁定参考 A';
+  updateABBadge();
+};
+function updateABBadge(){
+  const el=$('abBadge');
+  if(!refA){el.classList.add('hidden');return;}
+  const da=derive(refA), diff=d.n-da.n;
+  el.classList.remove('hidden');
+  el.innerHTML=`🔒 参考 A：N=${fmt(refA.N)} ρ=${fmt(refA.rho,1)} r=${fmt(refA.r)} m=${refA.m} g=${fmt(refA.g,1)} η=${fmt(refA.eta,2)} k_tail=${fmt(refA.tail===undefined?0.54:refA.tail,2)} → n=${fmt(da.n)}　|　<b style="color:${diff>=0?'#12805a':'#c43232'}">Δn = ${diff>=0?'+':''}${fmt(diff)}</b>`;
+}
+$('speedSeg').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;speed=+b.dataset.s;
+  [...$('speedSeg').children].forEach(x=>x.classList.toggle('primary',x===b));};
+$('speedSeg').children[2].classList.add('primary');
+
+/* ---- 能量账 ---- */
+function energyState(){
+  const E=d.E,El=d.El,loss=E-El;
+  if(run.phase==='lean')return {spring:E,trans:0,rot:0,grav:0,loss:0};
+  if(run.phase==='snap'){const p=Math.min(run.t/T_SNAP,1),s=Math.sin(p*Math.PI/2);
+    return {spring:E*(1-s),trans:d.Et*s,rot:d.Er*s,grav:0,loss:loss*s};}
+  if(run.phase==='flight'){const t=run.t,vy=d.v-d.g*t,h=d.v*t-0.5*d.g*t*t;
+    return {spring:0,trans:0.5*d.m*vy*vy,rot:d.Er,grav:d.m*d.g*h,loss:loss};}
+  if(run.phase==='land'){const p=Math.min(run.t/T_LAND,1),k=1-p;
+    return {spring:0,trans:d.Et*k,rot:d.Er*k,grav:0,loss:loss+El*p};}
+  return {spring:0,trans:0,rot:0,grav:0,loss:E};
+}
+function renderEnergy(st){
+  const E=Math.max(d.E,1e-9);
+  const set=(seg,lab,val)=>{$(seg).style.width=(100*Math.max(0,val)/E).toFixed(2)+'%';$(lab).textContent=(val*1000).toFixed(1);};
+  set('segSpring','vSpring',st.spring);set('segTrans','vTrans',st.trans);set('segRot','vRot',st.rot);
+  set('segGrav','vGrav',st.grav);set('segLoss','vLoss',st.loss);
+}
+/* ---- 能量时序曲线（画布内小图） ---- */
+function energyAtQ(q,dd){
+  if(q<0.22){return {spring:dd.E,trans:0,rot:0,grav:0,loss:0};}
+  if(q<0.32){const s=Math.sin(((q-0.22)/0.10)*Math.PI/2);return {spring:dd.E*(1-s),trans:dd.Et*s,rot:dd.Er*s,grav:0,loss:(dd.E-dd.El)*s};}
+  if(q<0.80){const t=dd.T*(q-0.32)/0.48,vy=dd.v-dd.g*t,h=dd.v*t-0.5*dd.g*t*t;
+    return {spring:0,trans:0.5*dd.m*vy*vy,rot:dd.Er,grav:dd.m*dd.g*h,loss:dd.E-dd.El};}
+  const p=(q-0.80)/0.20,k=1-p;return {spring:0,trans:dd.Et*k,rot:dd.Er*k,grav:0,loss:(dd.E-dd.El)+dd.El*p};
+}
+function drawEnergyChart(c,x,y,w,h,dd,qNow){
+  c.save();rr(c,x,y,w,h,9);c.fillStyle='rgba(255,255,255,.92)';c.fill();c.strokeStyle='#dce4ed';c.lineWidth=1;c.stroke();
+  c.fillStyle='#33485c';c.font='bold 10px "Microsoft YaHei",sans-serif';c.fillText('能量流动 E(t) / mJ',x+8,y+13);
+  const px=x+8,py=y+20,pw=w-16,ph=h-30,Emax=Math.max(dd.E,1e-9);
+  const keys=[['spring','#f59e0b'],['trans','#3b82f6'],['rot','#8b5cf6'],['grav','#14b8a6'],['loss','#94a3b8']];
+  keys.forEach(([key,col])=>{
+    c.beginPath();
+    for(let i=0;i<=90;i++){const q=i/90,st=energyAtQ(q,dd),vx=px+q*pw,vy=py+ph-(st[key]/Emax)*ph;
+      if(i===0)c.moveTo(vx,vy);else c.lineTo(vx,vy);}
+    c.strokeStyle=col;c.lineWidth=1.8;c.stroke();
+  });
+  const cx=px+qNow*pw;c.strokeStyle='#142534';c.lineWidth=1.2;c.beginPath();c.moveTo(cx,py);c.lineTo(cx,py+ph);c.stroke();
+  c.restore();
+}
+
+/* ---- 通用绘图工具 ---- */
+function ensureCanvas(cv){
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=Math.max(1,Math.round(cv.clientWidth)),h=Math.max(1,Math.round(cv.clientHeight));
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return {c,w,h};
+}
+function arrow(c,x1,y1,x2,y2,color,lw,head){
+  lw=lw||2.4;head=head||9;const ang=Math.atan2(y2-y1,x2-x1);
+  c.strokeStyle=color;c.fillStyle=color;c.lineWidth=lw;c.lineCap='round';
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-Math.cos(ang)*head*0.6,y2-Math.sin(ang)*head*0.6);c.stroke();
+  c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-head*Math.cos(ang-0.42),y2-head*Math.sin(ang-0.42));c.lineTo(x2-head*Math.cos(ang+0.42),y2-head*Math.sin(ang+0.42));c.closePath();c.fill();
+}
+function curvedArrow(c,cx,cy,r,a0,a1,color,lw){
+  lw=lw||2.4;const ccw=a1<a0;
+  c.strokeStyle=color;c.lineWidth=lw;c.lineCap='round';c.beginPath();c.arc(cx,cy,r,a0,a1,ccw);c.stroke();
+  const dir=ccw?-1:1,tx=-Math.sin(a1)*dir,ty=Math.cos(a1)*dir,ex=cx+r*Math.cos(a1),ey=cy+r*Math.sin(a1);
+  const ang=Math.atan2(ty,tx),hs=8;c.fillStyle=color;c.beginPath();
+  c.moveTo(ex+Math.cos(ang)*hs*0.7,ey+Math.sin(ang)*hs*0.7);
+  c.lineTo(ex+Math.cos(ang+2.45)*hs,ey+Math.sin(ang+2.45)*hs);
+  c.lineTo(ex+Math.cos(ang-2.45)*hs,ey+Math.sin(ang-2.45)*hs);c.closePath();c.fill();
+}
+function textBox(c,x,y,lines,opt){
+  opt=opt||{};const pad=opt.pad||8;let maxW=0;
+  lines.forEach(l=>{c.font=l.font;maxW=Math.max(maxW,c.measureText(l.text).width);});
+  let h=pad*1.1;lines.forEach(l=>h+=l.lh||17);h+=pad*0.5;
+  const w=maxW+pad*2;rr(c,x,y,w,h,10);c.fillStyle=opt.bg||'rgba(255,255,255,.93)';c.fill();
+  c.strokeStyle=opt.border||'#cfe3ea';c.lineWidth=1.1;c.stroke();
+  let ty=y+pad+1;lines.forEach(l=>{c.font=l.font;c.fillStyle=l.color||'#142534';c.textBaseline='top';c.fillText(l.text,x+pad,ty);ty+=l.lh||17;});
+  c.textBaseline='alphabetic';return {w,h};
+}
+function drawToyShape(c,px,py,th,PX,ghost){
+  c.save();c.translate(px,py);c.rotate(th);c.scale(PX,PX);
+  if(ghost){c.fillStyle='rgba(13,148,136,.08)';c.strokeStyle='rgba(13,148,136,.23)';c.lineWidth=0.0013;
+    rr(c,-0.021,-0.014,0.042,0.032,0.012);c.fill();c.stroke();c.beginPath();c.arc(0.003,-0.024,0.0135,0,6.2832);c.fill();c.stroke();c.restore();return;}
+  c.strokeStyle='#94a3b8';c.lineWidth=0.0024;c.lineCap='round';c.beginPath();c.moveTo(-0.020,0.003);
+  c.bezierCurveTo(-0.028,-0.005,-0.034,-0.001,-0.028,0.005);c.bezierCurveTo(-0.023,0.010,-0.032,0.014,-0.037,0.006);c.stroke();
+  c.fillStyle='#ef6f4f';c.beginPath();c.ellipse(-0.012,0.028,0.0078,0.0038,0,0,6.2832);c.fill();
+  c.beginPath();c.ellipse(0.010,0.028,0.0078,0.0038,0,0,6.2832);c.fill();
+  c.fillStyle='#ffd166';c.strokeStyle='#d99a2b';c.lineWidth=0.0017;rr(c,-0.021,-0.014,0.042,0.032,0.012);c.fill();c.stroke();
+  c.fillStyle='rgba(255,248,222,.9)';c.beginPath();c.ellipse(0.001,0.006,0.012,0.0085,0,0,6.2832);c.fill();
+  c.fillStyle='#ffe08a';c.strokeStyle='#d99a2b';c.lineWidth=0.0017;c.beginPath();c.arc(0.003,-0.024,0.0135,0,6.2832);c.fill();c.stroke();
+  c.fillStyle='#1f2937';c.beginPath();c.arc(0.010,-0.026,0.0022,0,6.2832);c.fill();
+  c.fillStyle='#fff';c.beginPath();c.arc(0.0107,-0.0268,0.00075,0,6.2832);c.fill();
+  c.fillStyle='#f97316';c.beginPath();c.moveTo(0.015,-0.022);c.lineTo(0.026,-0.020);c.lineTo(0.015,-0.0165);c.closePath();c.fill();
+  c.fillStyle='rgba(217,154,43,.35)';c.beginPath();c.ellipse(0.008,0.0045,0.006,0.0085,0.3,0,6.2832);c.fill();
+  c.fillStyle='#cbd5e1';c.strokeStyle='#64748b';c.lineWidth=0.0012;c.beginPath();c.arc(-0.0225,-0.006,0.0032,0,6.2832);c.fill();c.stroke();
+  c.restore();
+}
+
+/* ---- 图层按钮 ---- */
+const LAB_LAYERS=[['vec','力矢量'],['trail','轨迹/残影'],['ring','角度环'],['energy','能量时序'],['grid','刻度尺']];
+$('simLayers').innerHTML=LAB_LAYERS.map(([k,n])=>`<button data-l="${k}" class="${layers[k]?'on':''}">${n}</button>`).join('');
+$('simLayers').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.l;layers[k]=!layers[k];b.classList.toggle('on',layers[k]);};
+
+/* ---- 实时仿真画布 ---- */
+const simCv=$('simCanvas');
+function drawSim(){
+  if(simCv.clientWidth<30||simCv.clientHeight<30)return;
+  const {c,w:W,h:H}=ensureCanvas(simCv);
+  c.clearRect(0,0,W,H);
+  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#f8fcff');bg.addColorStop(.7,'#eef5fb');bg.addColorStop(1,'#e8eef6');
+  c.fillStyle=bg;c.fillRect(0,0,W,H);
+  const groundY=H-Math.max(42,H*0.115), PX=Math.min((H-58)/0.155,(W-30)/0.30), anchorX=W*0.50-0.010*PX;
+  c.fillStyle='#dfe7ef';c.fillRect(0,groundY,W,H-groundY);
+  c.strokeStyle='#94a3b8';c.lineWidth=2.5;c.beginPath();c.moveTo(0,groundY);c.lineTo(W,groundY);c.stroke();
+  c.fillStyle='#7d8fa1';c.font='11.5px "Microsoft YaHei",sans-serif';c.fillText('桌面',14,groundY+20);
+  if(layers.grid){
+    c.strokeStyle='rgba(120,140,160,.4)';c.fillStyle='rgba(100,120,140,.8)';c.lineWidth=1;c.font='10px system-ui';
+    const maxCm=Math.floor((groundY-14)/(PX/100));
+    for(let cm=2;cm<=maxCm;cm+=2){const y=groundY-(cm/100)*PX;c.beginPath();c.moveTo(8,y);c.lineTo(16,y);c.stroke();c.fillText(cm+' cm',19,y+3.5);}
+  }
+  // 预测抛物线
+  const cL=comPos(run.thetaLaunch),pxL=anchorX+cL[0]*PX,pyL=groundY+cL[1]*PX;
+  c.save();c.setLineDash([5,6]);c.strokeStyle='rgba(36,89,199,.22)';c.lineWidth=1.6;c.beginPath();
+  for(let i=0;i<=50;i++){const t=d.T*i/50,x=pxL,y=pyL-d.v*t*PX+0.5*d.g*t*t*PX;if(i===0)c.moveTo(x,y);else c.lineTo(x,y);}
+  c.stroke();c.restore();
+  // A/B 参考轨迹
+  if(refA){
+    const da=derive(refA),cA=comPos(run.thetaLaunch),ax=anchorX+cA[0]*PX,ay=groundY+cA[1]*PX;
+    c.save();c.setLineDash([4,5]);c.strokeStyle='rgba(113,69,196,.6)';c.lineWidth=2;c.beginPath();
+    for(let i=0;i<=50;i++){const t=da.T*i/50,x=ax,y=ay-da.v*t*PX+0.5*da.g*t*t*PX;if(i===0)c.moveTo(x,y);else c.lineTo(x,y);}
+    c.stroke();c.restore();
+    c.fillStyle='#7145c4';c.font='bold 10.5px "Microsoft YaHei",sans-serif';
+    c.fillText('A 参考轨迹',ax+10,ay-da.H*PX-8);
+  }
+  let px,py,th;
+  if(run.phase==='lean'||run.phase==='snap'){const pos=comPos(run.theta);px=anchorX+pos[0]*PX;py=groundY+pos[1]*PX;th=run.theta;}
+  else{px=anchorX+run.x*PX;py=groundY+run.y*PX;th=run.theta;}
+  const hAbove=Math.max(0,groundY-py),shScale=clamp(1-hAbove/(PX*0.16),0.25,1);
+  c.save();c.globalAlpha=0.18*shScale;c.fillStyle='#1e293b';c.beginPath();c.ellipse(px,groundY+3,0.026*PX*shScale,0.006*PX,0,0,6.2832);c.fill();c.restore();
+  let flightT=run.phase==='flight'?run.t:((run.phase==='land'||run.phase==='done')?d.T:0);
+  if(flightT>0&&layers.trail){
+    for(const gth of run.ghosts){const tg=(run.thetaLaunch-gth)/d.om;if(tg>flightT+1e-9)continue;
+      drawToyShape(c,anchorX+run.x0*PX,groundY+(run.y0-d.v*tg+0.5*d.g*tg*tg)*PX,gth,PX,true);}
+  }
+  if(run.trail.length>1&&layers.trail){
+    c.save();c.strokeStyle='rgba(36,89,199,.75)';c.lineWidth=2.6;c.setLineDash([6,5]);c.beginPath();
+    run.trail.forEach((p,i)=>{const x=anchorX+p[0]*PX,y=groundY+p[1]*PX;if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});c.stroke();c.restore();
+  }
+  drawToyShape(c,px,py,th,PX,false);
+  c.fillStyle='#0c7d74';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(px,py,5.5,0,6.2832);c.fill();c.stroke();
+  if(layers.ring&&(run.phase==='snap'||run.phase==='flight'||run.phase==='land'||run.phase==='done')){
+    const R=Math.max(44,PX*0.023);c.save();c.strokeStyle='rgba(12,125,116,.28)';c.lineWidth=1.4;
+    c.beginPath();c.arc(px,py,R,0,6.2832);c.stroke();c.strokeStyle='rgba(12,125,116,.38)';
+    for(let k=0;k<12;k++){const a=-Math.PI/2+k*Math.PI/6;c.beginPath();c.moveTo(px+Math.cos(a)*(R-4),py+Math.sin(a)*(R-4));c.lineTo(px+Math.cos(a)*(R+4),py+Math.sin(a)*(R+4));c.stroke();}
+    let delta=run.phase==='flight'?(run.thetaLaunch-run.theta):((run.phase==='land'||run.phase==='done')?d.om*d.T:0);
+    if(delta>0.001){c.strokeStyle='#0c7d74';c.lineWidth=4;c.lineCap='round';c.beginPath();c.arc(px,py,R,-Math.PI/2,-Math.PI/2-delta,true);c.stroke();}
+    c.fillStyle='#0b7d74';c.font='bold 12px "Microsoft YaHei",sans-serif';c.fillText('已转 '+Math.max(0,delta*180/Math.PI).toFixed(0)+'°',px+R+8,py-4);
+    c.fillStyle='#64788b';c.font='10.5px "Microsoft YaHei",sans-serif';c.fillText('目标 360° × '+Math.max(1,Math.round(d.n)),px+R+8,py+12);c.restore();
+  }
+  // 支撑多边形（落地）
+  if(run.phase==='land'||run.phase==='done'){
+    const ok=run.land&&run.land.ok;
+    c.save();c.strokeStyle=ok?'#12805a':'#c43232';c.lineWidth=3;c.beginPath();
+    c.moveTo(px-0.028*PX,groundY+4);c.lineTo(px+0.028*PX,groundY+4);c.stroke();
+    c.fillStyle=ok?'#12805a':'#c43232';c.beginPath();c.arc(px,groundY+4,3.5,0,6.2832);c.fill();
+    c.font='bold 10.5px "Microsoft YaHei",sans-serif';c.fillText(ok?'三支点缓冲回正 ✓':'落地失稳 ✗',px+0.034*PX,groundY+8);c.restore();
+  }
+  // 矢量
+  const ph=run.phase;
+  if(layers.vec&&(ph==='lean'||ph==='snap')){
+    let nLen=44+(ph==='snap'?62*Math.min(run.t/T_SNAP,1):0);
+    arrow(c,anchorX,groundY,anchorX,groundY-nLen,'#0c7d74',3.2,10);
+    c.fillStyle='#0c7d74';c.font='bold 13px "Microsoft YaHei",sans-serif';c.fillText('N',anchorX-22,groundY-nLen+4);
+    arrow(c,px,py,px,py+44,'#c43232',2.8,9);c.fillStyle='#c43232';c.fillText('mg',px+8,py+42);
+    curvedArrow(c,px,py,30,-0.4,Math.PI*1.05,'#b96a06',2.6);c.fillStyle='#b45309';c.font='bold 11.5px "Microsoft YaHei",sans-serif';c.fillText('τ 发条',px+22,py-30);
+  }else if(layers.vec&&ph==='flight'){
+    const vyNow=d.v-d.g*run.t,len=Math.abs(vyNow)/Math.max(d.v,1e-6)*60;
+    if(len>2){arrow(c,px,py,px,py-Math.sign(vyNow)*len,'#2459c7',3,9);c.fillStyle='#2459c7';c.font='bold 12.5px "Microsoft YaHei",sans-serif';c.fillText('v_y',px+9,py-Math.sign(vyNow)*len+4);}
+    curvedArrow(c,px,py,26,-0.3,-Math.PI*1.4,'#7145c4',2.6);c.fillStyle='#7145c4';c.fillText('ω',px-38,py-26);
+    arrow(c,px,py,px,py+42,'#c43232',2.4,9);c.fillStyle='#c43232';c.fillText('mg',px+8,py+40);
+  }
+  // 顶部说明
+  const info={
+    lean:['① 蓄能弯腰（慢）','齿轮减速带动前倾，发条储能 E₀ 逐步增加','E₀ = ½kθ(2πN)²'],
+    snap:['② 脱钩 · 蹬地（瞬间）','后脚顶桌面：冲量 J 同时给出 v_y 与 ω','m v_y = ∫(N−mg)dt　I_Cω = rJ'],
+    flight:['③ 腾空翻转','质心抛物线 + 绕质心匀速转动（角动量守恒）','T = 2v_y/g　θ = ωt　ωv_y ≥ πg'],
+    land:['④ 落地缓冲 · 三支点回正',run.land&&run.land.ok?'脚/尾先着地，尾巴吸能，阻尼振荡回正':(outcome(d).type==='tail'?'圈数合适，但尾巴刚度失配导致回正失败':'超出三支点吸引盆 → 摔倒'),'两级判据：|Δθ| ≤ 57.6° 且 k_tail ∈ [0.45, 0.65] N/mm'],
+    done:['④ 结束',run.land&&run.land.ok?'稳稳站住！':'摔倒了，调调参数再试','拖动上方进度条可逐帧回看']
+  }[ph];
+  textBox(c,10,8,[{text:info[0],font:'bold 13.5px "Microsoft YaHei",sans-serif',color:'#0b3b3a',lh:20},
+                  {text:info[1],font:'11.5px "Microsoft YaHei",sans-serif',color:'#64788b',lh:16}],{border:'#bfe4e0'});
+  if(ph!=='done'){
+    c.font='12px "Cambria Math","Microsoft YaHei",serif';const tw=c.measureText(info[2]).width+20;
+    rr(c,10,H-33,tw,23,8);c.fillStyle='rgba(255,247,232,.95)';c.fill();c.strokeStyle='#ecc98f';c.lineWidth=1;c.stroke();
+    c.fillStyle='#945400';c.textBaseline='middle';c.fillText(info[2],20,H-21);c.textBaseline='alphabetic';
+  }
+  c.fillStyle='#64788b';c.font='11.5px "Microsoft YaHei",sans-serif';c.textAlign='right';
+  c.fillText('t = '+run.t.toFixed(3)+' s　｜　慢放 ×'+speed,W-12,64);
+  c.fillText('n = '+fmt(d.n)+' 圈　E₀ = '+fmt(d.E*1000,1)+' mJ',W-12,80);c.textAlign='left';
+  if(layers.energy&&W>420&&H>240)drawEnergyChart(c,W-218,H-132,206,96,d,qOfRun());
+  renderEnergy(energyState());
+}
+
+/* ==================================================================
+   9. 诊断顾问 / 读数 / 一键优化
+   ================================================================== */
+function diagnose(dd){
+  const o=outcome(dd),tips=[];
+  let icon,cls,title,body,cause;
+  if(o.type==='ok'){
+    icon='✅';cls='ok';title=`能翻 ${fmt(dd.n)} 圈 → 稳稳落地`+(o.k>1?`（${o.k} 连翻）`:'');
+    const margin=Math.max(0,57.6-Math.abs(dd.errDeg));
+    body=`滞空 ${fmt(dd.T,3)} s 转过 ${fmt(dd.n*360,0)}°，误差 ${fmt(Math.abs(dd.errDeg),0)}°（距吸引盆边界还有 ${fmt(margin,0)}°）；尾巴刚度 ${fmt(dd.tail,2)} N/mm 适中，三支点吸能后阻尼振荡回正。`;
+    cause=`两级判据：① N=${fmt(S.N)} → E₀=${fmt(dd.E*1000,1)}mJ → n=${fmt(dd.n)}，落入吸引盆 [${fmt(o.k-TOL)},${fmt(o.k+TOL)}]；② k_tail=${fmt(dd.tail,2)} ∈ [0.45,0.65] N/mm，缓冲有效。`;
+    if(Math.abs(dd.u-1)<0.12)tips.push('r ≈ ρ：能量接近平动/转动各半，已达最优分配。');
+    else tips.push(`把力臂调到 r ≈ ρ = ${fmt(S.rho,1)} cm，同样发条可翻更多圈。`);
+  }else if(o.type==='tail'){
+    icon='💥';cls='bad';title=`圈数对了，但落地没站住：尾巴${dd.tail<TAIL_LO?'太软':'太硬'}`;
+    body=dd.tail<TAIL_LO
+      ? '尾巴刚度不足，双脚 + 尾巴无法构成有效的第三支点，压缩到底后机身继续倾倒。'
+      : '尾巴过刚，几乎不吸能，冲击后迅速反弹产生二次倾倒。文献实测有效窗为 0.488–0.587 N/mm（可靠度 90%）。';
+    cause=`因果链：n=${fmt(dd.n)} 已在吸引盆内（误差 ${fmt(Math.abs(dd.errDeg),0)}°），但一级判据成立≠站稳；k_tail=${fmt(dd.tail,2)} N/mm 超出 [0.45,0.65] → 三支点回正失效。`;
+    tips.push(`把尾巴刚度调回 <b>0.49–0.59 N/mm</b>（点「最佳 0.54」）再对比落地动画`);
+  }else if(o.type==='dead'){
+    icon='💤';cls='bad';title=`没跳起来：v_y = ${fmt(dd.v)} m/s`;
+    body='发条储能过小或桌面耗散过大，蹬地冲量不足，玩具只在原地前倾趴倒。';
+    cause=`因果链：ηE₀=${fmt(dd.El*1000,1)}mJ 太小 → 起跳动能不足以克服重力与转动需求。`;
+  }else if(o.type==='under'){
+    icon='❌';cls='bad';title=`翻不过去：只转了 ${fmt(dd.n*360,0)}°`;
+    body=`滞空 ${fmt(dd.T,3)} s 只够转 ${fmt(dd.n,2)} 圈，落地时车身还差 ${fmt((1-dd.n)*360,0)}° 未转正，头/背先着地摔倒。`;
+    cause=`因果链：${dd.u<0.88?'r/ρ='+fmt(dd.u)+' 偏小，能量过多给了平动、ω 不足':dd.u>1.12?'r/ρ='+fmt(dd.u)+' 偏大，滞空太短':dd.El<dd.Emin*0.98?'ηE₀='+fmt(dd.El*1000,1)+'mJ < E_min='+fmt(dd.Emin*dd.eta*1000,1)+'mJ':'发条圈数偏少'} → n=${fmt(dd.n)} < 1。`;
+  }else if(o.type==='short'){
+    icon='❌';cls='bad';title=`差一点：转了 ${fmt(dd.n,2)} 圈，离吸引盆还差 ${fmt(Math.max(0,(o.k-TOL-dd.n)*360),0)}°`;
+    body=`落地时车身误差 ${fmt(Math.abs(dd.errDeg),0)}° > 57.6°，超出三支点吸引盆，尾巴来不及把机身摇回，前倾摔倒。`;
+    cause=`因果链：n=${fmt(dd.n)} 落在第 ${o.k} 圈吸引盆 [${fmt(o.k-TOL)},${fmt(o.k+TOL)}] 左侧 → 误差 ${fmt(dd.errDeg,0)}°。`;
+  }else{
+    icon='❌';cls='bad';title=`翻过头：转了 ${fmt(dd.n,2)} 圈，超出吸引盆 ${fmt(Math.max(0,(dd.n-o.k-TOL)*360),0)}°`;
+    body=`落地时误差 +${fmt(dd.errDeg,0)}° > 57.6°，后仰越过稳定锥，尾巴无法回正；减少发条圈数可回到吸引盆。`;
+    cause=`因果链：n=${fmt(dd.n)} 落在第 ${o.k} 圈吸引盆右侧 → 姿态误差 +${fmt(dd.errDeg,0)}°。`;
+  }
+  if(o.type!=='ok'&&o.type!=='tail'){
+    const target=Math.max(1,o.k);
+    if(dd.n>1e-6){
+      const Nreq=S.N*Math.sqrt(target/dd.n);
+      if(Nreq<=4.5)tips.push(`把发条拧到 <b>N ≈ ${fmt(Nreq)} 圈</b>（n ∝ N²，当前 ${fmt(S.N)} 圈）`);
+      else tips.push('4.5 圈仍不够：减小 ρ 或 m，或提高 η / 发条刚度');
+    }
+    if(Math.abs(dd.u-1)>0.12)tips.push(`力臂不匹配：r/ρ=${fmt(dd.u)}，圈数效率 ${Math.round(100*2*dd.u/(1+dd.u*dd.u))}%；调到 <b>r ≈ ${fmt(S.rho,1)} cm</b> 最划算`);
+    if(dd.eta<0.85)tips.push(`效率 η=${fmt(dd.eta,2)} 偏低：检查桌面是否过软、足底是否打滑、齿轮是否缺润滑`);
+    if(!dd.tailOk)tips.push(`尾巴刚度 ${fmt(dd.tail,2)} 也不在 [0.45,0.65] N/mm 内，改回 0.54 N/mm 更利于站稳`);
+  }
+  const energy=`能量账：E₀ ${fmt(dd.E*1000,1)} = 平动 ${fmt(dd.Et*1000,1)} + 转动 ${fmt(dd.Er*1000,1)} + 耗散 ${fmt((dd.E-dd.El)*1000,1)} mJ　｜　E_min = ${fmt(dd.Emin*dd.eta*1000,1)} mJ`;
+  return {o,icon,cls,title,body,cause,tips,energy};
+}
+function updateGauges(){
+  $('gVy').textContent=fmt(d.v,2);$('gOm').textContent=fmt(d.om,1);$('gT').textContent=fmt(d.T,3);
+  $('gH').textContent=fmt(d.H*100,1);$('gErr').textContent=fmt(d.errDeg,0);$('gN').textContent=fmt(d.n,2);
+  const o=outcome(d),pill=$('gRes');
+  if(o.type==='ok'){pill.textContent='✅ 翻 '+o.k+' 圈';pill.className='pill-res ok';}
+  else{pill.textContent='❌ 失败';pill.className='pill-res bad';}
+  const ptr=$('critPtr');ptr.style.left=(clamp(d.n/2.5,0,1)*100).toFixed(1)+'%';
+  ptr.style.background=o.type==='ok'?'#12805a':'#c43232';
+}
+function updateDiag(){
+  const g=diagnose(d);
+  $('diag').className='diag '+g.cls;$('diagIcon').textContent=g.icon;$('diagTitle').textContent=g.title;
+  $('diagBody').textContent=g.body;$('diagCause').textContent=g.cause;
+  $('diagTips').innerHTML=g.tips.map(t=>'<li>▸ '+t+'</li>').join('');$('diagEnergy').textContent=g.energy;
+}
+function syncControls(){
+  $('sN').value=S.N;$('sRho').value=S.rho;$('sR').value=S.r;$('sM').value=S.m;$('sG').value=S.g;$('sEta').value=S.eta;$('sTail').value=S.tail;
+  $('oN').textContent=`${fmt(S.N)} 圈 · ${fmt(d.E*1000,1)} mJ`;
+  $('oRho').textContent=`${fmt(S.rho,1)} cm`;
+  $('oR').textContent=`${fmt(S.r,2)} cm · r/ρ = ${fmt(S.r/S.rho)}`;
+  $('oM').textContent=`${fmt(S.m,0)} g`;
+  $('oG').textContent=`${fmt(S.g,1)} m/s²`;
+  $('oEta').textContent=`${fmt(S.eta,2)}`;
+  $('oTail').textContent=`${fmt(S.tail,2)} N/mm · ${d.tailOk?'✅ 有效窗':'⚠ 失配'}`;
+}
+function refresh(restart){
+  d=derive(S);syncControls();updateGauges();updateDiag();updateABBadge();updateScrub();
+  if(restart&&activeTab==='sim')startRun(true);
+}
+/* 一键智能优化 */
+$('btnOptN').onclick=()=>{
+  const dd=derive(S);
+  if(dd.n<1e-4)return;
+  const target=Math.max(1,Math.round(dd.n));
+  let N=S.N*Math.sqrt(target/dd.n);
+  if(N>4.5){S.r=S.rho;const d2=derive(S);N=S.N*Math.sqrt(target/d2.n);}
+  S.N=clamp(Math.round(N*20)/20,0,4.5);refresh(true);
+};
+$('btnOptR').onclick=()=>{S.r=S.rho;refresh(true);};
+$('btnAuto').onclick=()=>{
+  // 在 N∈[0.5,4.5] 中找最接近整数圈且窗宽最大的成功点
+  let best=null;
+  for(let N=0.5;N<=4.5;N+=0.01){
+    const dd=derive(Object.assign({},S,{N})),o=outcome(dd);
+    if(o.type!=='ok')continue;
+    const score=Math.abs(dd.n-o.k)+0.002*N;
+    if(!best||score<best.score)best={N:Math.round(N*20)/20,score};
+  }
+  if(best){S.N=best.N;refresh(true);}
+  else{S.r=S.rho;let dd=derive(S);S.N=clamp(Math.round(S.N*Math.sqrt(1/Math.max(dd.n,1e-6))*20)/20,0,4.5);refresh(true);}
+};
+$('btnRand').onclick=()=>{
+  S.N=Math.round((0.9+Math.random()*3.4)*20)/20;
+  S.rho=Math.round((1.3+Math.random()*2.1)*10)/10;
+  S.r=Math.round((0.8+Math.random()*2.8)*20)/20;
+  S.m=Math.round(25+Math.random()*90);
+  S.g=[1.6,9.8,9.8,9.8,24.8][Math.floor(Math.random()*5)];
+  S.eta=Math.round((0.65+Math.random()*0.35)*100)/100;
+  S.tail=[0.30,0.54,0.54,0.54,0.90,0.52][Math.floor(Math.random()*6)];
+  refresh(true);
+};
+$('btnReset').onclick=()=>{Object.assign(S,DEFAULTS);refresh(true);};
+[['sN','N'],['sRho','rho'],['sR','r'],['sM','m'],['sG','g'],['sEta','eta'],['sTail','tail']].forEach(([id,k])=>{
+  $(id).addEventListener('input',()=>{S[k]=+$(id).value;refresh(true);});
+});
+document.querySelectorAll('.g-quick button').forEach(b=>b.onclick=()=>{S.g=+b.dataset.g;refresh(true);});
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tail=+b.dataset.t;refresh(true);});
+
+/* ---- 实验记录 ---- */
+function addLog(){
+  const o=outcome(d);
+  logs.unshift({t:new Date().toLocaleTimeString('zh-CN',{hour12:false}),p:Object.assign({},S),n:d.n,T:d.T,H:d.H*100,v:d.v,om:d.om,err:d.errDeg,ok:o.type==='ok',k:o.k,reason:o.type==='tail'?'尾巴失配':'失败'});
+  if(logs.length>40)logs.pop();
+  if(activeTab==='log')renderLog();
+  const btn=$('btnLog');btn.textContent='✓ 已记录';setTimeout(()=>btn.textContent='＋ 记录',900);
+}
+$('btnLog').onclick=addLog;
+function renderLog(){
+  const el=$('casesPane'); // placeholder not used
+  const pane=$('logPane');
+  if(!logs.length){pane.innerHTML=`<div class="pane-head"><h3>📋 实验记录 · 参数对照表</h3><span class="small">先点仿真栏的「＋ 记录」，把不同工况存成对照表，可导出 CSV 写进论文</span></div><div class="empty-log">还没有记录。<br>拖动滑块试几组参数，点「＋ 记录」即可把 v_y、ω、T、H、n 与成败结果存档。</div>`;return;}
+  const rows=logs.map((r,i)=>`<tr><td>${i+1}</td><td>${r.t}</td><td>${fmt(r.p.N)}</td><td>${fmt(r.p.rho,1)}</td><td>${fmt(r.p.r)}</td><td>${r.p.m}</td><td>${fmt(r.p.g,1)}</td><td>${fmt(r.p.eta,2)}</td><td>${fmt(r.p.tail===undefined?0.54:r.p.tail,2)}</td><td>${fmt(r.v)}</td><td>${fmt(r.om,1)}</td><td>${fmt(r.T,3)}</td><td>${fmt(r.H,1)}</td><td><b>${fmt(r.n)}</b></td><td>${fmt(r.err,0)}°</td><td style="color:${r.ok?'#12805a':'#c43232'};font-weight:800">${r.ok?'成功 '+r.k+' 圈':(r.reason||'失败')}</td><td><button class="mini-btn" data-load="${i}">加载</button></td></tr>`).join('');
+  pane.innerHTML=`<div class="pane-head"><h3>📋 实验记录 · 共 ${logs.length} 组</h3>
+    <div style="display:flex;gap:6px"><button class="btn-sm primary" id="btnExport">⬇ 导出 CSV</button><button class="btn-sm" id="btnClearLog">清空</button></div></div>
+    <div style="overflow-x:auto"><table class="log-table"><thead><tr><th>#</th><th>时间</th><th>N</th><th>ρ(cm)</th><th>r(cm)</th><th>m(g)</th><th>g</th><th>η</th><th>k_tail</th><th>v_y</th><th>ω</th><th>T(s)</th><th>H(cm)</th><th>n</th><th>误差</th><th>结果</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  $('btnExport').onclick=()=>{
+    const head='序号,时间,N,rho_cm,r_cm,m_g,g,eta,tail_N_mm,vy_m_s,omega_rad_s,T_s,H_cm,n,err_deg,result';
+    const body=logs.map((r,i)=>[i+1,r.t,fmt(r.p.N),fmt(r.p.rho,1),fmt(r.p.r),r.p.m,fmt(r.p.g,1),fmt(r.p.eta,2),fmt(r.p.tail===undefined?0.54:r.p.tail,2),fmt(r.v,3),fmt(r.om,2),fmt(r.T,3),fmt(r.H,2),fmt(r.n,3),fmt(r.err,1),r.ok?'OK_'+r.k:(r.reason||'FAIL')].join(',')).join('\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+head+'\n'+body],{type:'text/csv;charset=utf-8'}));
+    a.download='翻跟头玩具_实验记录.csv';a.click();URL.revokeObjectURL(a.href);
+  };
+  $('btnClearLog').onclick=()=>{logs=[];renderLog();};
+  pane.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{Object.assign(S,logs[+b.dataset.load].p);refresh(false);switchTab('sim');});
+}
+
+/* ==================================================================
+   10. 可行域 / 热力图 / 参数扫描
+   ================================================================== */
+const mapCv=$('mapCanvas');
+function drawMap(){
+  if(mapCv.clientWidth<30)return;
+  const {c,w:W,h:H}=ensureCanvas(mapCv);c.clearRect(0,0,W,H);c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  const dd=derive(S),L=62,R=24,T=58,B=44,pw=W-L-R,ph=H-T-B;
+  const a=Math.sqrt(2*dd.El/dd.m),b=Math.sqrt(2*dd.El/dd.I);
+  const vMax=Math.max(1.1,Math.ceil(a*1.12*10)/10),wMax=Math.max(55,Math.ceil(b*1.12/10)*10);
+  const X=v=>L+v/vMax*pw,Y=om=>H-B-om/wMax*ph;
+  c.strokeStyle='#edf1f6';c.lineWidth=1;c.fillStyle='#8496a8';c.font='11px system-ui';
+  for(let i=0;i<=6;i++){const v=vMax*i/6,x=X(v);c.beginPath();c.moveTo(x,T);c.lineTo(x,H-B);c.stroke();c.textAlign='center';c.fillText(v.toFixed(1),x,H-B+15);}
+  for(let j=0;j<=6;j++){const om=wMax*j/6,y=Y(om);c.beginPath();c.moveTo(L,y);c.lineTo(W-R,y);c.stroke();c.textAlign='right';c.fillText(om.toFixed(0),L-6,y+4);}
+  c.textAlign='left';c.fillStyle='#44586c';c.font='bold 12px "Microsoft YaHei",sans-serif';
+  c.fillText('起跳速度 v_y (m/s)',L+pw/2-52,H-8);
+  c.save();c.translate(14,T+ph/2+34);c.rotate(-Math.PI/2);c.fillText('角速度 ω (rad/s)',0,0);c.restore();
+  [0.5,1,1.5,2,2.5,3].forEach(nn=>{
+    c.save();c.strokeStyle=nn===1?'#0c7d74':nn===2?'rgba(12,125,116,.7)':'rgba(148,163,184,.6)';
+    c.lineWidth=nn===1?2.5:nn===2?1.7:1.1;if(nn!==1&&nn!==2)c.setLineDash([3,5]);else if(nn===2)c.setLineDash([6,5]);
+    c.beginPath();let started=false;
+    for(let i=1;i<=160;i++){const v=vMax*i/160,om=nn*Math.PI*dd.g/v;if(om>wMax*1.02)continue;const y=Y(om);if(y<T-2)continue;
+      if(!started){c.moveTo(X(v),y);started=true;}else c.lineTo(X(v),y);}
+    c.stroke();c.restore();
+    const vLab=1.62*nn*Math.PI*dd.g/wMax;
+    if(vLab<vMax*0.96&&vLab>0.04*vMax){c.fillStyle=nn===1?'#0b7d74':'#8496a8';c.font=(nn===1?'bold ':'')+'11px "Microsoft YaHei",sans-serif';
+      c.fillText('n='+nn,X(vLab)+4,Math.max(Y(nn*Math.PI*dd.g/vLab)-5,T+10));}
+  });
+  // 能量椭圆
+  c.save();c.beginPath();c.moveTo(X(0),Y(0));c.lineTo(X(a),Y(0));
+  for(let i=0;i<=90;i++){const t=i/90*Math.PI/2;c.lineTo(X(a*Math.cos(t)),Y(b*Math.sin(t)));}
+  c.lineTo(X(0),Y(0));c.closePath();c.fillStyle='rgba(36,89,199,.10)';c.fill();
+  c.beginPath();for(let i=0;i<=90;i++){const t=i/90*Math.PI/2,x=X(a*Math.cos(t)),y=Y(b*Math.sin(t));if(i===0)c.moveTo(x,y);else c.lineTo(x,y);}
+  c.strokeStyle='#2459c7';c.lineWidth=2.4;c.stroke();c.restore();
+  // 可行域（n≥1）
+  const top=[],bot=[];
+  for(let i=1;i<=240;i++){const v=a*i/240,ome=b*Math.sqrt(Math.max(0,1-(v/a)**2)),omh=Math.PI*dd.g/v;
+    if(ome>=omh){top.push([v,ome]);bot.push([v,omh]);}}
+  if(top.length>2){c.save();c.beginPath();top.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));
+    for(let i=bot.length-1;i>=0;i--)c.lineTo(X(bot[i][0]),Y(bot[i][1]));c.closePath();
+    c.fillStyle='rgba(16,185,129,.20)';c.fill();c.strokeStyle='rgba(18,128,90,.45)';c.lineWidth=1.2;c.stroke();
+    const mid=top[Math.floor(top.length/2)];c.fillStyle='#047857';c.font='bold 12px "Microsoft YaHei",sans-serif';c.textAlign='center';
+    c.fillText('可行域 (n≥1)',X(mid[0]),Y((mid[1]+Math.PI*dd.g/mid[0])/2)+4);c.textAlign='left';c.restore();}
+  const vOpt=Math.sqrt(dd.El/dd.m),wOpt=vOpt/dd.rho;
+  if(vOpt<vMax*.97&&wOpt<wMax*.97){c.fillStyle='#b96a06';c.font='15px system-ui';c.textAlign='center';c.fillText('★',X(vOpt),Y(wOpt)+5);c.textAlign='left';
+    c.fillStyle='#b45309';c.font='bold 11px "Microsoft YaHei",sans-serif';c.fillText('最优 r=ρ',X(vOpt)+9,Y(wOpt)+4);}
+  const xc=X(dd.v),yc=Y(dd.om),ok=outcome(dd).type==='ok';
+  c.save();c.setLineDash([5,4]);c.strokeStyle='rgba(20,37,52,.4)';c.lineWidth=1.5;c.beginPath();c.moveTo(L,H-B);c.lineTo(xc,yc);c.stroke();c.restore();
+  c.beginPath();c.arc(xc,yc,8,0,6.2832);c.fillStyle=ok?'#12805a':'#c43232';c.fill();c.strokeStyle='#fff';c.lineWidth=2.5;c.stroke();
+  c.fillStyle=ok?'#065f46':'#991b1b';c.font='bold 12px "Microsoft YaHei",sans-serif';c.textAlign='right';
+  c.fillText(`当前 (v=${fmt(dd.v)}, ω=${fmt(dd.om,0)})`,clamp(xc-14,L+150,W-R),clamp(yc-14,T+12,H-B-6));c.textAlign='left';
+  c.fillStyle='#142534';c.font='bold 13px "Microsoft YaHei",sans-serif';c.fillText('蓝色 1/4 椭圆 = 固定 E₀ 的能量预算；拖动蓝/红点可改力臂 r',L,21);
+  c.fillStyle='#64788b';c.font='11.5px "Microsoft YaHei",sans-serif';c.fillText('绿色双曲线 n=1 及以上 = 能翻满一圈（ω·v_y ≥ πg）；虚线射线 = 当前 r/ρ 的能量分配方向',L,40);
+  c.textAlign='right';c.fillStyle=dd.nmax>=1?'#047857':'#b91c1c';c.font='bold 12px "Microsoft YaHei",sans-serif';
+  c.fillText(`E₀ ${fmt(dd.E*1000,1)} mJ ｜ E_min ${fmt(dd.Emin*dd.eta*1000,1)} mJ ｜ r=ρ 时最多 ${fmt(dd.nmax)} 圈`,W-R,21);c.textAlign='left';
+}
+// 拖动可行域点 → 改 r
+let mapDrag=false;
+function mapSetFromEvent(e){
+  const r=mapCv.getBoundingClientRect(),dd=derive(S),L=62,R=24,T=58,B=44;
+  const a=Math.sqrt(2*dd.El/dd.m),b=Math.sqrt(2*dd.El/dd.I),vMax=Math.max(1.1,Math.ceil(a*1.12*10)/10),wMax=Math.max(55,Math.ceil(b*1.12/10)*10);
+  const v=(e.clientX-r.left-L)/(r.width-L-R)*vMax, om=(r.height-B-(e.clientY-r.top))/(r.height-T-B)*wMax;
+  const t=Math.atan2(Math.max(0,om)/b,Math.max(1e-6,v)/a),u=Math.tan(clamp(t,0.05,1.35));
+  S.r=clamp(Math.round(u*S.rho*20)/20,0.4,4);refresh(true);
+}
+mapCv.addEventListener('pointerdown',e=>{mapDrag=true;mapCv.setPointerCapture(e.pointerId);mapSetFromEvent(e);});
+mapCv.addEventListener('pointermove',e=>{if(mapDrag)mapSetFromEvent(e);});
+mapCv.addEventListener('pointerup',()=>{mapDrag=false;});
+
+/* 参数热力图：x = N，y = u = r/ρ */
+const heatCv=$('heatCanvas'),HM={L:56,R:22,T:50,B:42};
+function heatXY(W,H){return {pw:W-HM.L-HM.R,ph:H-HM.T-HM.B};}
+function nAt(N,u){
+  const dd=derive(Object.assign({},S,{N,r:clamp(u*S.rho,0.4,4)})),o=outcome(dd);
+  return {n:dd.n,ok:o.type==='ok',k:o.k};
+}
+function drawHeat(){
+  if(heatCv.clientWidth<30)return;
+  const {c,w:W,h:H}=ensureCanvas(heatCv);c.clearRect(0,0,W,H);c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  const {pw,ph}=heatXY(W,H),Nmax=4.5,umin=0.2,umax=3;
+  const X=N=>HM.L+N/Nmax*pw,Y=u=>H-HM.B-(u-umin)/(umax-umin)*ph;
+  const cols=Math.max(40,Math.floor(pw/6)),rows=Math.max(24,Math.floor(ph/7));
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+    const N=Nmax*(i+0.5)/cols,u=umin+(umax-umin)*(j+0.5)/rows;
+    const {n,ok}=nAt(N,u);
+    const t=clamp(n/3,0,1);
+    let col;
+    if(ok){const g=Math.round(215-60*t);col=`rgb(${Math.round(160-90*t)},${g},${Math.round(150-60*t)})`;}
+    else{col=`rgb(${Math.round(238-20*t)},${Math.round(240-100*t)},${Math.round(244-110*t)})`;}
+    c.fillStyle=col;c.fillRect(HM.L+i*pw/cols,HM.T+j*ph/rows,pw/cols+0.7,ph/rows+0.7);
+  }
+  c.strokeStyle='#dbe3ec';c.lineWidth=1;c.fillStyle='#8496a8';c.font='11px system-ui';
+  for(let i=0;i<=6;i++){const N=Nmax*i/6,x=X(N);c.beginPath();c.moveTo(x,HM.T);c.lineTo(x,H-HM.B);c.stroke();c.textAlign='center';c.fillText(N.toFixed(1),x,H-HM.B+15);}
+  for(let j=0;j<=5;j++){const u=umin+(umax-umin)*j/5,y=Y(u);c.beginPath();c.moveTo(HM.L,y);c.lineTo(W-HM.R,y);c.stroke();c.textAlign='right';c.fillText(u.toFixed(1),HM.L-6,y+4);}
+  c.textAlign='left';c.fillStyle='#44586c';c.font='bold 12px "Microsoft YaHei",sans-serif';
+  c.fillText('发条圈数 N',HM.L+pw/2-32,H-6);
+  c.save();c.translate(14,HM.T+ph/2+30);c.rotate(-Math.PI/2);c.fillText('力臂比 u = r/ρ',0,0);c.restore();
+  // 当前点
+  const xc=X(S.N),yc=Y(S.r/S.rho),ok=outcome(d).type==='ok';
+  c.strokeStyle='#142534';c.lineWidth=2;c.beginPath();c.arc(xc,yc,8,0,6.2832);c.stroke();
+  c.fillStyle=ok?'#12805a':'#c43232';c.beginPath();c.arc(xc,yc,5,0,6.2832);c.fill();
+  c.fillStyle='#142534';c.font='bold 11.5px "Microsoft YaHei",sans-serif';
+  c.fillText(`当前 N=${fmt(S.N)}, u=${fmt(S.r/S.rho)} → n=${fmt(d.n)}`,clamp(xc+12,HM.L,W-210),clamp(yc-10,HM.T+14,H-HM.B-6));
+  c.fillStyle='#142534';c.font='bold 13px "Microsoft YaHei",sans-serif';
+  c.fillText('参数热力图：绿色 = 三支点吸引盆（±57.6°），浅红 = 摔倒区；颜色越深代表 n 越大',HM.L,20);
+  c.fillStyle='#64788b';c.font='11.5px "Microsoft YaHei",sans-serif';
+  c.fillText('固定 m、g、η、ρ；单击任意位置即可把 (N, r/ρ) 加载到仿真舞台',HM.L,38);
+  c.fillStyle='#047857';c.font='bold 11px "Microsoft YaHei",sans-serif';c.textAlign='right';c.fillText('■ 成功  ■ 失败',W-HM.R,20);c.textAlign='left';
+}
+heatCv.addEventListener('click',e=>{
+  const r=heatCv.getBoundingClientRect(),{pw,ph}=heatXY(r.width,r.height);
+  const fracX=(e.clientX-r.left-HM.L)/pw,fracY=(r.height-HM.B-(e.clientY-r.top))/ph;
+  if(fracX<0||fracX>1||fracY<0||fracY>1)return;
+  S.N=Math.round(fracX*4.5*20)/20;
+  S.r=clamp(Math.round((0.2+fracY*2.8)*S.rho*20)/20,0.4,4);
+  refresh(false);switchTab('sim');
+});
+
+/* 参数扫描 */
+const sweepCv=$('sweepCanvas'),SW={L:58,R:22,T:48,B:40,NMAX:4.5};
+function drawSweep(){
+  if(sweepCv.clientWidth<30)return;
+  const {c,w:W,h:H}=ensureCanvas(sweepCv);c.clearRect(0,0,W,H);c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  const pw=W-SW.L-SW.R,ph=H-SW.T-SW.B,nOf=N=>derive(Object.assign({},S,{N:Math.max(0,N)})).n;
+  const yMax=Math.max(3,Math.ceil(nOf(SW.NMAX)*1.12));
+  const X=N=>SW.L+N/SW.NMAX*pw,Y=n=>H-SW.B-n/yMax*ph;
+  c.strokeStyle='#edf1f6';c.lineWidth=1;c.fillStyle='#8496a8';c.font='11px system-ui';
+  for(let i=0;i<=6;i++){const N=SW.NMAX*i/6,x=X(N);c.beginPath();c.moveTo(x,SW.T);c.lineTo(x,H-SW.B);c.stroke();c.textAlign='center';c.fillText(N.toFixed(2),x,H-SW.B+15);}
+  for(let k=1;k<=yMax;k++){const y=Y(k);c.beginPath();c.moveTo(SW.L,y);c.lineTo(W-SW.R,y);c.stroke();c.textAlign='right';c.fillText(k+' 圈',SW.L-6,y+4);}
+  c.textAlign='left';c.fillStyle='#44586c';c.font='bold 12px "Microsoft YaHei",sans-serif';c.fillText('发条圈数 N（圈）',SW.L+pw/2-42,H-5);
+  const bands=[];let cur=null;
+  for(let N=0;N<=SW.NMAX+1e-9;N+=0.004){const ok=outcome(derive(Object.assign({},S,{N}))).type==='ok';
+    if(ok){if(!cur)cur={a:N,b:N};else cur.b=N;}else if(cur){bands.push(cur);cur=null;}}
+  if(cur)bands.push(cur);
+  bands.forEach(b=>{c.fillStyle='rgba(16,185,129,.16)';c.fillRect(X(b.a),SW.T,Math.max(3,X(b.b)-X(b.a)),ph);
+    c.fillStyle='#047857';c.font='bold 11px "Microsoft YaHei",sans-serif';c.textAlign='center';
+    if(X(b.b)-X(b.a)>26)c.fillText(`✓ ${b.a.toFixed(2)}–${b.b.toFixed(2)}`,(X(b.a)+X(b.b))/2,SW.T-6);c.textAlign='left';});
+  c.beginPath();for(let i=0;i<=180;i++){const N=SW.NMAX*i/180,x=X(N),y=Y(Math.min(nOf(N),yMax));if(i===0)c.moveTo(x,y);else c.lineTo(x,y);}
+  c.strokeStyle='#2459c7';c.lineWidth=3;c.stroke();
+  if(refA){const da=derive(refA);c.save();c.setLineDash([5,4]);c.strokeStyle='rgba(113,69,196,.65)';c.lineWidth=2;c.beginPath();
+    for(let i=0;i<=180;i++){const N=SW.NMAX*i/180,dd=derive(Object.assign({},refA,{N})),x=X(N),y=Y(Math.min(dd.n,yMax));if(i===0)c.moveTo(x,y);else c.lineTo(x,y);}
+    c.stroke();c.restore();c.fillStyle='#7145c4';c.font='bold 10.5px "Microsoft YaHei",sans-serif';c.fillText('紫虚线 = 参考 A',SW.L+10,SW.T+14);}
+  const xc=X(S.N),yc=Y(Math.min(d.n,yMax)),ok=outcome(d).type==='ok';
+  c.save();c.setLineDash([4,4]);c.strokeStyle='rgba(20,37,52,.45)';c.lineWidth=1.4;c.beginPath();c.moveTo(xc,H-SW.B);c.lineTo(xc,SW.T);c.stroke();c.restore();
+  c.beginPath();c.arc(xc,yc,7,0,6.2832);c.fillStyle=ok?'#12805a':'#c43232';c.fill();c.strokeStyle='#fff';c.lineWidth=2.5;c.stroke();
+  c.fillStyle='#142534';c.font='bold 12px "Microsoft YaHei",sans-serif';c.fillText(`N=${fmt(S.N)} → n=${fmt(d.n)}`,Math.min(xc+10,W-150),Math.max(yc-8,SW.T+14));
+  c.fillStyle='#142534';c.font='bold 13px "Microsoft YaHei",sans-serif';c.fillText('只改变发条圈数：n ∝ N²（能量 ∝ N²，v_y 与 ω 各 ∝ N）｜ 单击曲线可加载该 N',SW.L,20);
+  c.fillStyle='#64788b';c.font='11.5px "Microsoft YaHei",sans-serif';
+  c.fillText(bands.length?`绿色区间 = 三支点吸引盆（当前共 ${bands.length} 个；多发条时窗口变窄）`:'当前参数下没有成功区间：需先改 ρ、r、m、g 或 η',SW.L,38);
+}
+sweepCv.addEventListener('click',e=>{
+  const r=sweepCv.getBoundingClientRect(),pw=r.width-SW.L-SW.R;
+  const frac=(e.clientX-r.left-SW.L)/pw;if(frac<0||frac>1)return;
+  S.N=Math.round(frac*SW.NMAX*20)/20;refresh(false);switchTab('sim');
+});
+
+/* ==================================================================
+   11. 工况库（16 组）
+   ================================================================== */
+const PRESETS=[
+ {icon:'✅',name:'标准成功',cat:'成功基准',p:{N:2.5,rho:2,r:2,m:50,g:9.8,eta:0.9},note:'默认：n=1.02，落地误差 8°'},
+ {icon:'🔁',name:'两连翻',cat:'圈数失配',p:{N:3.54,rho:2,r:2,m:50,g:9.8,eta:0.9},note:'n≈2.05，连续翻两圈落地'},
+ {icon:'💤',name:'发条欠拧',cat:'能量不足',p:{N:1.2,rho:2,r:2,m:50,g:9.8,eta:0.9},note:'E₀=8.1 mJ，原地趴倒'},
+ {icon:'😵',name:'临界差一点',cat:'圈数失配',p:{N:2.25,rho:2,r:2,m:50,g:9.8,eta:0.9},note:'只转 298°，前倾摔倒'},
+ {icon:'🙃',name:'翻过头',cat:'圈数失配',p:{N:2.8,rho:2,r:2,m:50,g:9.8,eta:0.9},note:'转 462°，后仰摔倒'},
+ {icon:'⚡',name:'发条拧太满',cat:'圈数失配',p:{N:4,rho:2,r:2,m:50,g:9.8,eta:0.9},note:'n=2.62，落在两圈与三圈之间'},
+ {icon:'📏',name:'力臂过短',cat:'分配失衡',p:{N:2.5,rho:2,r:1,m:50,g:9.8,eta:0.9},note:'r/ρ=0.5，ω 不足'},
+ {icon:'📐',name:'力臂过长',cat:'分配失衡',p:{N:2.5,rho:2,r:3.5,m:50,g:9.8,eta:0.9},note:'r/ρ=1.75，滞空太短'},
+ {icon:'🪨',name:'惯量过大',cat:'结构参数',p:{N:2.5,rho:3.5,r:2,m:50,g:9.8,eta:0.9},note:'ρ 增大 → ω 骤降'},
+ {icon:'🪶',name:'轻机身',cat:'结构参数',p:{N:2.5,rho:2,r:2,m:25,g:9.8,eta:0.9},note:'质量减半 → 两连翻'},
+ {icon:'⚖️',name:'重机身',cat:'结构参数',p:{N:2.5,rho:2,r:2,m:100,g:9.8,eta:0.9},note:'质量翻倍 → 只转半圈'},
+ {icon:'🌙',name:'月球·减发条',cat:'重力环境',p:{N:1.42,rho:2,r:2,m:50,g:1.6,eta:0.9},note:'低重力：1.42 圈即可两连翻'},
+ {icon:'🚀',name:'月球·不减发条',cat:'重力环境',p:{N:2.5,rho:2,r:2,m:50,g:1.6,eta:0.9},note:'滞空 0.99 s → 翻 6.27 圈摔倒'},
+ {icon:'🪐',name:'木星·多拧补偿',cat:'重力环境',p:{N:4,rho:2,r:2,m:50,g:24.8,eta:0.9},note:'g=24.8，靠 4 圈补回 1 圈'},
+ {icon:'💧',name:'软桌面/打滑',cat:'耗散环境',p:{N:2.5,rho:2,r:2,m:50,g:9.8,eta:0.7},note:'η 降至 0.70 → n=0.80 摔倒'},
+ {icon:'✨',name:'高储能成功',cat:'耗散环境',p:{N:2.75,rho:2,r:2,m:50,g:9.8,eta:0.7},note:'低效率下多拧 0.25 圈补回'}
+];
+let caseFilter='全部';
+function renderCases(){
+  const cats=['全部','成功基准','能量不足','圈数失配','分配失衡','结构参数','重力环境','耗散环境'];
+  const pane=$('casesPane');
+  pane.innerHTML=`<div class="pane-head"><h3>🧪 工况库 · 点卡片直接加载到仿真舞台</h3>
+    <div class="filters">${cats.map(c=>`<button data-c="${c}" class="${c===caseFilter?'on':''}">${c}</button>`).join('')}</div></div>
+    <div class="cases-grid">${PRESETS.filter(p=>caseFilter==='全部'||p.cat===caseFilter).map(ps=>{
+      const dd=derive(Object.assign({},S,ps.p)),o=outcome(dd),ok=o.type==='ok';
+      return `<button class="case" data-name="${ps.name}"><div class="c-top">${ps.icon} ${ps.name}<em class="${ok?'ok':'bad'}">${ok?'✅ 成功':'❌ 失败'}</em></div>
+        <div class="c-cat">${ps.cat}</div><div class="c-params">N=${ps.p.N} · ρ=${ps.p.rho} · r=${ps.p.r} · m=${ps.p.m}g · g=${ps.p.g} · η=${ps.p.eta}</div>
+        <div class="c-res">${ps.note}<br>n = <b>${fmt(dd.n)}</b> 圈，误差 ${fmt(dd.errDeg,0)}°</div></button>`;
+    }).join('')}</div>`;
+  pane.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{caseFilter=b.dataset.c;renderCases();});
+  pane.querySelectorAll('.case').forEach(b=>b.onclick=()=>{
+    const ps=PRESETS.find(x=>x.name===b.dataset.name);Object.assign(S,ps.p);refresh(false);switchTab('sim');
+  });
+}
+
+/* ==================================================================
+   12. 标签页与动画主循环
+   ================================================================== */
+function switchTab(name){
+  activeTab=name;
+  [...$('labTabs').children].forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  ['sim','map','heat','sweep'].forEach(t=>$(t+'Canvas').classList.toggle('hidden',t!==name));
+  $('casesPane').classList.toggle('hidden',name!=='cases');
+  $('logPane').classList.toggle('hidden',name!=='log');
+  $('scrubWrap').classList.toggle('hidden',name!=='sim');
+  $('labBottom').classList.toggle('hidden',name==='cases'||name==='log');
+  $('simLayers').classList.toggle('hidden',name!=='sim');
+  if(name==='sim')startRun();else if(name==='cases')renderCases();else if(name==='log')renderLog();
+  lastT=performance.now();
+}
+$('labTabs').onclick=e=>{const b=e.target.closest('button[data-tab]');if(b)switchTab(b.dataset.tab);};
+window.addEventListener('resize',()=>{lastT=performance.now();});
+function frame(now){
+  requestAnimationFrame(frame);
+  const dtReal=Math.min(0.05,Math.max(0,(now-lastT)/1000));lastT=now;
+  if(!labActive)return;
+  if(activeTab==='sim'){
+    if(run.playing){const leanRate=Math.min(1,speed*2.5),dtP=dtReal*(run.phase==='lean'?leanRate:speed);stepRun(dtP,dtReal);}
+    drawSim();updateScrub();
+  }else if(activeTab==='map')drawMap();
+  else if(activeTab==='heat')drawHeat();
+  else if(activeTab==='sweep')drawSweep();
+}
+requestAnimationFrame(frame);
+
+/* ==================================================================
+   13. 第 8 页：工况矩阵（12 类典型作业情况）
+   ================================================================== */
+const MATRIX=[
+ {c:'#0e948c',h:'✅ 标准成功',tag:'两级成功',p:'N=2.5, ρ=r=2cm, m=50g, k_tail=0.54',
+  d:'E₀=35.0 mJ，v_y=0.79 m/s，ω=39.7 rad/s，n=1.023（368°），误差仅 8°，三支点吸能后回正。',fix:'保持 r≈ρ、发条限位与尾巴刚度在有效窗内。',s:{N:2.5,rho:2,r:2,m:50,g:9.8,eta:0.9,tail:0.54}},
+ {c:'#0e948c',h:'🙂 略差也能稳',tag:'吸引盆内',p:'N=2.35（误差约 −34°）',
+  d:'n≈0.905，只转约 326°；旧模型判摔，但误差 34° < 57.6°，脚/尾先触桌经碰撞振荡摇回正——这正是实物「落地比较稳」的原因。',fix:'三支点 + 弹性尾巴提供了约 ±57.6° 的宽容吸引盆。',s:{N:2.35,rho:2,r:2,m:50,g:9.8,eta:0.9,tail:0.54}},
+ {c:'#d23f4f',h:'💤 发条欠拧',tag:'能量不足',p:'N=1.2（E₀=8.1 mJ）',
+  d:'冲量不足，只转 85°（n=0.236），甚至无法稳定离地，原地前倾趴倒。',fix:'拧至 N≈2.47 圈，或增大发条刚度 kθ。',s:{N:1.2,rho:2,r:2,m:50,g:9.8,eta:0.9,tail:0.54}},
+ {c:'#d23f4f',h:'😵 差 62° 摔倒',tag:'超出吸引盆',p:'N=2.25（E₀=28.4 mJ）',
+  d:'只转 298°（n=0.829），误差 −62° 略超 57.6° 吸引盆，尾巴来不及回正，前倾摔倒；需 N≈2.47。',fix:'多拧约 0.22 圈即可进入三支点吸引盆。',s:{N:2.25,rho:2,r:2,m:50,g:9.8,eta:0.9,tail:0.54}},
+ {c:'#d23f4f',h:'🙃 翻过头',tag:'超出吸引盆',p:'N=2.8（E₀=43.9 mJ）',
+  d:'转过 462°（n=1.283），超 102°，后仰越过稳定锥摔倒；能量不是越大越好。',fix:'减少发条至约 2.47 圈；加机械限位防过拧。',s:{N:2.8,rho:2,r:2,m:50,g:9.8,eta:0.9,tail:0.54}},
+ {c:'#2459c7',h:'🔁 两连翻',tag:'圈数失配',p:'N=3.54（E₀=70.2 mJ）',
+  d:'n=2.051，刚好翻两圈落地（误差 19°）；因 n∝N²，吸引盆对应的 N 区间更窄。',fix:'提高发条与齿轮强度，缩小圈数公差。',s:{N:3.54,rho:2,r:2,m:50,g:9.8,eta:0.9,tail:0.54}},
+ {c:'#7145c4',h:'📏 力臂失衡',tag:'分配不当',p:'r=1.0 cm 或 r=3.5 cm',
+  d:'r 过小 ω 不足（n=0.819）；r 过大滞空短（n=0.881）；最优在 r=ρ。',fix:'将前倾支点与质心偏距设计为 r≈ρ。',s:{N:2.5,rho:2,r:1,m:50,g:9.8,eta:0.9,tail:0.54}},
+ {c:'#7145c4',h:'🪨 质量/惯量过大',tag:'结构参数',p:'ρ=3.5 cm 或 m=100 g',
+  d:'ρ 增大 → 同样冲量下 ω 骤降（n=0.504）；m 翻倍也只转半圈（n=0.512）。',fix:'外壳用轻质材料、质量向质心集中以减小 ρ。',s:{N:2.5,rho:3.5,r:2,m:50,g:9.8,eta:0.9,tail:0.54}},
+ {c:'#c07a0c',h:'🌙 月球低重力',tag:'外部条件',p:'g=1.6，仍拧 2.5 圈',
+  d:'滞空延长 6 倍，翻 6.27 圈摔倒；按 N∝√g 减至约 1.0–1.42 圈可成功甚至两连翻。',fix:'n ∝ 1/g：换重力环境须按 N ∝ √g 重新标定发条。',s:{N:2.5,rho:2,r:2,m:50,g:1.6,eta:0.9,tail:0.54}},
+ {c:'#c07a0c',h:'🪐 木星高重力',tag:'外部条件',p:'g=24.8，仍拧 2.5 圈',
+  d:'滞空缩至约 1/2.5，只翻约 0.40 圈；需拧到约 4 圈才能翻满一圈。',fix:'高重力下须提高储能并校核发条与足底承载强度。',s:{N:2.5,rho:2,r:2,m:50,g:24.8,eta:0.9,tail:0.54}},
+ {c:'#c07a0c',h:'💧 效率下降',tag:'桌面/摩擦',p:'η=0.70（软桌面/打滑）',
+  d:'软桌面与足底打滑使有效冲量下降，n=0.798，误差 −73° 超出吸引盆而摔倒。',fix:'增大足底摩擦、选硬桌面并润滑齿轮，使 η≥0.85。',s:{N:2.5,rho:2,r:2,m:50,g:9.8,eta:0.7,tail:0.54}},
+ {c:'#d23f4f',h:'🦎 尾巴刚度失配',tag:'落地回正失效',p:'k_tail=0.30 或 0.90 N/mm',
+  d:'圈数完全正确（n=1.023，误差 8°），但尾巴太软撑不起第三支点、或太硬反弹二次倾倒——说明「翻到位」不等于「站得住」。',fix:'把尾巴刚度调到 0.49–0.59 N/mm（实测可靠度约 90%）。',s:{N:2.5,rho:2,r:2,m:50,g:9.8,eta:0.9,tail:0.30}}
+];
+function loadPreset(s){Object.assign(S,{tail:0.54},s);refresh(false);go(slides.indexOf($('s7')));switchTab('sim');}
+$('matrixGrid').innerHTML=MATRIX.map((m,i)=>`<div class="mx-card" style="--mc:${m.c}">
+  <div class="mx-h">${m.h}<em class="pill ${i===0||i===1?'green':'red'}" style="padding:1px 7px">${m.tag}</em></div>
+  <div class="mx-p">${m.p}</div><p>${m.d}</p><div class="mx-fix">💡 ${m.fix}</div>
+  <div class="mx-f"><span>n ≈ ${fmt(derive(Object.assign({},DEFAULTS,m.s)).n)} 圈</span><button data-m="${i}">▶ 加载演示</button></div></div>`).join('');
+$('matrixGrid').onclick=e=>{const b=e.target.closest('[data-m]');if(b)loadPreset(MATRIX[+b.dataset.m].s);};
+
+/* ==================================================================
+   14. 第 9 页：敏感性条形图
+   ================================================================== */
+const SENS=[['发条圈数 N','+2',2,'#0c7d74'],['效率 η','+1',1,'#0e948c'],['质量 m','−1',1,'#2459c7'],
+ ['回转半径 ρ','−1',1,'#2459c7'],['重力 g','−1',1,'#7145c4'],['力臂比 u=r/ρ','0~1（峰值 u=1）',1,'#c07a0c']];
+$('sensBars').innerHTML=`<div class="small" style="margin-bottom:2px">参数增大 1% 时 n 的变化幅度（绝对值；曲线越陡越敏感）</div>`+
+ SENS.map(s=>`<div class="sb-row"><span class="sb-l">${s[0]}</span><div class="sb-track"><div class="sb-fill" style="width:${s[2]/2*100}%;background:${s[3]}"></div></div><span class="sb-v">${s[1]}</span></div>`).join('')+
+ `<div class="card tealbg mt10" style="padding:9px 12px"><p style="font-size:11.5px;line-height:1.6"><b>读图：</b>发条圈数 N 的敏感度是其他单参数的 <b>2 倍</b>，因为 E₀∝N² 而 v_y、ω 各∝N；力臂比 u 的敏感度随 u 变化，在 u=1 处导数为 0（最稳健的极值点）。</p></div>`;
+
+/* ==================================================================
+   15. 第 10 页：实验测量步骤 + 讲解视频分镜
+   ================================================================== */
+const EXP=[
+ ['贴标记与刻度','在玩具侧面贴质心 C 与前后脚标记，背景放 1 cm 方格纸；相机固定于质心高度、垂直于翻转平面以消除视差。'],
+ ['拍 240 fps 慢动作','拧紧固定圈数 N，从放手到落地连拍 3–5 次；同时用电子秤测质量 m。'],
+ ['量滞空 T 与高度 H','由离地帧到首次触地帧得 T；由质心最高点得 H。校核 v_y = gT/2 与 v_y = √(2gH) 是否一致。'],
+ ['测角速度 ω','逐帧读取机身倾角 θ(t)，线性拟合斜率得 ω；数总转角得 n = ωT/(2π)。'],
+ ['反推能量与效率','测回转半径 ρ（双线摆法 I_C = mρ²），由 E₀ = ½kθ(2πN)² 与 η = (½mv_y²+½I_Cω²)/E₀ 标定效率。'],
+ ['测尾巴刚度与落地回正','用小刚度仪（或砝码 + 位移）测尾巴线性段斜率 k_tail，看是否落在 0.49–0.59 N/mm；慢动作回看触地后摇摆衰减帧，核对是否经历阻尼振荡回正。']
+];
+$('expSteps').innerHTML=EXP.map((e,i)=>`<div class="exp-step"><i>${i+1}</i><div><b>${e[0]}</b>${e[1]}</div></div>`).join('')+
+  `<div class="exp-mini"><h4>📄 实测记录表模板（可抄进论文）</h4><table><thead><tr><th>次数</th><th>N(圈)</th><th>T(s)</th><th>H(cm)</th><th>v_y=gT/2</th><th>ω(rad/s)</th><th>n</th><th>k_tail</th><th>落地</th></tr></thead>
+  <tbody><tr><td>1</td><td>2.50</td><td>0.16</td><td>3.2</td><td>0.78</td><td>39.7</td><td>1.01</td><td>0.54</td><td>振荡回正</td></tr>
+  <tr><td>2</td><td>2.35</td><td>0.15</td><td>2.9</td><td>0.75</td><td>37.5</td><td>0.91</td><td>0.54</td><td>摇回正</td></tr>
+  <tr><td>3</td><td>2.25</td><td>0.15</td><td>2.6</td><td>0.74</td><td>35.7</td><td>0.83</td><td>0.54</td><td>前倾(超盆)</td></tr>
+  <tr><td>4</td><td>2.50</td><td>0.16</td><td>3.2</td><td>0.78</td><td>39.7</td><td>1.01</td><td>0.30</td><td>太软摔倒</td></tr></tbody></table></div>`;
+const SHOTS=[
+ ['0:00–0:30','实物演示：拧发条，慢动作回放一次完整翻跟头','悬念开场'],
+ ['0:30–1:10','四阶段拆解：慢弯腰 / 快蹬地 / 腾空 / 落地','现象建模'],
+ ['1:10–2:20','画受力图，讲冲量定理与动量矩定理','理论核心'],
+ ['2:20–3:10','推导出 ωv_y ≥ πg 与 E_min = πgmρ/η','高潮结论'],
+ ['3:10–4:30','网页实验室：改发条、改力臂、换月球，实时看成败','互动证明'],
+ ['4:30–5:00','总结五条结论 + 实测方案 + 致谢','收尾']
+];
+$('shotList').innerHTML=SHOTS.map(s=>`<div class="shot"><span class="st">${s[0]}</span><span class="sd">${s[1]}</span><span class="sk">${s[2]}</span></div>`).join('');
+
+/* ==================================================================
+   16. 第 11 页：课堂挑战
+   ================================================================== */
+const QUIZ=[
+ {q:'发条只拧 <b>2.25 圈</b>（其余默认），它能翻满 360° 吗？',
+  p:{N:2.25,rho:2,r:2,m:50,g:9.8,eta:0.9},ans:false,
+  why:'n ≈ 1.023×(2.25/2.5)² ≈ <b>0.83 圈 = 298°</b>，还差 62° → 前倾摔倒。拧到 N≈2.47 圈即可刚好成功。'},
+ {q:'发条拧到 <b>3.54 圈</b>，只多拧约一圈，它能稳稳落地吗？',
+  p:{N:3.54,rho:2,r:2,m:50,g:9.8,eta:0.9},ans:true,
+  why:'n ∝ N²：圈数约翻倍至 <b>2.05 圈</b>，刚好完成两连翻。但能量也翻倍，成功窗口变窄。'},
+ {q:'把同一只玩具带到<b>月球</b>（g=1.6），仍拧 2.5 圈，能稳稳落地吗？',
+  p:{N:2.5,rho:2,r:2,m:50,g:1.6,eta:0.9},ans:false,
+  why:'v_y 不变而滞空延长 6.1 倍 → n ≈ <b>6.27 圈</b>，仰倒。发条减到 1.42 圈可漂亮两连翻。'},
+ {q:'桌面变软、足底打滑使 <b>η 从 0.90 降到 0.70</b>（仍拧 2.5 圈），结果如何？',
+  p:{N:2.5,rho:2,r:2,m:50,g:9.8,eta:0.70},ans:false,
+  why:'n ∝ η：从 1.023 降到 <b>0.796 圈（287°）</b>，差 73° 摔倒；需把发条补到约 2.84 圈。'}
+];
+function renderQuiz(){
+  QUIZ.forEach((item,i)=>{
+    const card=document.querySelector(`.quiz-card[data-q="${i}"]`);
+    card.innerHTML=`<div class="q-tag">Q${i+1}</div><div class="q-text">${item.q}</div>
+      <div class="q-btns"><button data-a="yes">能，稳稳落地</button><button data-a="no">不能</button></div><div class="q-result"></div>`;
+    const res=card.querySelector('.q-result'),btns=card.querySelectorAll('.q-btns button');
+    btns.forEach(b=>b.onclick=()=>{
+      const said=b.dataset.a==='yes',right=said===item.ans;
+      btns.forEach(x=>x.classList.add(x.dataset.a===(item.ans?'yes':'no')?'good':'bad'));
+      res.classList.add('show');
+      res.innerHTML=`<b class="${right?'ok':'no'}">${right?'✅ 判断正确！':'❌ 再想想'}</b>　${item.why}
+        <br><button class="verify">▶ 在实验室里验证</button>`;
+      res.querySelector('.verify').onclick=()=>{Object.assign(S,item.p);refresh(false);go(slides.indexOf($('s7')));switchTab('sim');};
+    });
+  });
+  buildRandomCard();
+}
+let randItem=null;
+function buildRandomCard(){
+  const card=$('randCard');
+  const p={N:Math.round((0.8+Math.random()*3.2)*20)/20,rho:Math.round((1.4+Math.random()*2)*10)/10,
+    r:Math.round((1+Math.random()*2.4)*20)/20,m:Math.round(30+Math.random()*80),
+    g:[9.8,9.8,9.8,1.6,24.8][Math.floor(Math.random()*5)],eta:Math.round((0.65+Math.random()*0.35)*100)/100};
+  const dd=derive(p),o=outcome(dd);randItem={p,ok:o.type==='ok',dd,o};
+  card.innerHTML=`<div class="q-tag" style="background:#7145c4">🎲</div>
+    <div class="q-text">随机出题：N=${p.N}，ρ=${p.rho}，r=${p.r}，m=${p.m}g，g=${p.g}，η=${fmt(p.eta,2)} —— 能稳稳落地吗？</div>
+    <div class="q-btns"><button data-a="yes">能</button><button data-a="no">不能</button><button data-a="new" style="flex:.6;background:#f2ecff;border-color:#d8c9fb;color:#7145c4">换一题</button></div>
+    <div class="q-result"></div>`;
+  const res=card.querySelector('.q-result');
+  card.querySelectorAll('.q-btns button').forEach(b=>b.onclick=()=>{
+    if(b.dataset.a==='new'){buildRandomCard();return;}
+    const said=b.dataset.a==='yes',right=said===randItem.ok;
+    res.classList.add('show');
+    res.innerHTML=`<b class="${right?'ok':'no'}">${right?'✅ 判断正确！':'❌ 再想想'}</b>　
+      n = <b>${fmt(dd.n)} 圈（${fmt(dd.n*360,0)}°）</b>，${randItem.ok?`落在吸引盆内且尾巴刚度适中 → 成功`:`超出三支点吸引盆（±57.6°）→ 摔倒`}。
+      <br><button class="verify" id="randVerify">▶ 在实验室里验证</button>`;
+    $('randVerify').onclick=()=>{Object.assign(S,{tail:0.54},p);refresh(false);go(slides.indexOf($('s7')));switchTab('sim');};
+  });
+}
+renderQuiz();
+
+/* ==================================================================
+   17. 初始化与深链
+   ================================================================== */
+function init(){
+  refresh(false);updateU();renderClock();
+  const qp=new URLSearchParams(location.search);
+  const qs=parseInt(qp.get('slide'),10);
+  if(qs>=1&&qs<=slides.length){
+    if(qp.get('tab'))activeTab=qp.get('tab');
+    go(qs-1);
+    if(qp.get('tab'))switchTab(qp.get('tab'));
+    if(qp.get('seek')&&activeTab==='sim'){const [ph,fr]=qp.get('seek').split(':');seekPhase(ph,fr?parseFloat(fr):0.5);}
+  }
+}
+init();
+})();
 </script>
 </body>
 </html>
